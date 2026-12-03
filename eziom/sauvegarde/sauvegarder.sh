@@ -14,11 +14,14 @@ alerte() {
 }
 
 echo "[sauvegarde] $(date -Iseconds) base ${PGDATABASE}..."
-# pipefail absent de busybox sh : on vérifie pg_dump par un fichier témoin.
-( pg_dump -Fc --no-owner --no-privileges || echo $? > /tmp/pgdump.err ) \
-    | restic backup --stdin --stdin-filename "${INSTANCE}.dump" --tag base --tag "$INSTANCE" --host "$INSTANCE" -q \
+# Le dump passe par un fichier vérifié : un pg_dump en échec ne doit jamais produire d'instantané vide.
+dump=$(mktemp /tmp/base.XXXXXX)
+trap 'rm -f "$dump"' EXIT
+pg_dump -Fc --no-owner --no-privileges -f "$dump" || alerte "pg_dump"
+pg_restore --list "$dump" >/dev/null || alerte "dump illisible"
+restic backup --stdin --stdin-filename "${INSTANCE}.dump" --tag base --tag "$INSTANCE" --host "$INSTANCE" -q < "$dump" \
     || alerte "envoi de la base vers restic"
-if [ -f /tmp/pgdump.err ]; then rm -f /tmp/pgdump.err; alerte "pg_dump"; fi
+rm -f "$dump"
 
 echo "[sauvegarde] fichiers..."
 restic backup /data/storage --tag fichiers --tag "$INSTANCE" --host "$INSTANCE" -q || alerte "envoi des fichiers"
