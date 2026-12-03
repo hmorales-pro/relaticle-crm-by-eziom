@@ -14,6 +14,9 @@ LABEL org.opencontainers.image.version="${EZIOM_VERSION}"
 LABEL org.opencontainers.image.licenses="AGPL-3.0-only"
 
 USER root
+# Recopie l'outillage Eziom : l'image de base a pu être construite depuis un autre commit.
+COPY --chown=www-data:www-data eziom/provisioning /var/www/html/eziom/provisioning
+COPY --chown=www-data:www-data eziom/gabarits /var/www/html/eziom/gabarits
 COPY --chmod=755 eziom/docker/entrypoint.d/60-eziom-provision.sh /etc/entrypoint.d/60-eziom-provision.sh
 USER www-data
 
