@@ -1,0 +1,16 @@
+{
+  "description": "Gabarit générique PME : pipeline commercial court en français, SIREN sur les entreprises.",
+  "espace": { "nom": "CRM" },
+  "pipeline": {
+    "etapes": [
+      { "nom": "Nouveau", "remplace": "Prospection", "couleur": "#9b69ff" },
+      { "nom": "Qualifié", "remplace": "Qualification", "couleur": "#266df0" },
+      { "nom": "Devis envoyé", "remplace": "Proposition/Devis", "couleur": "#f87614" },
+      { "nom": "Gagnée", "couleur": "#05d17e", "celebrer": true },
+      { "nom": "Perdue", "couleur": "#a2a4a7" }
+    ]
+  },
+  "champs": [
+    { "entite": "company", "code": "siren", "nom": "SIREN", "type": "text" }
+  ]
+}
