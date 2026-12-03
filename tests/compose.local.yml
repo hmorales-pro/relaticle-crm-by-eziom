@@ -1,0 +1,24 @@
+# Surcouche de test local : expose l'app, remplace le stockage objet OVH par un S3 local (rclone).
+# Usage : eziom/tests/instance-locale.sh (ne sert jamais en production).
+services:
+  app:
+    environment:
+      # Le noyau du bac à sable de test n'a pas IPv6.
+      NGINX_LISTEN_IP_PROTOCOL: ipv4
+    ports:
+      - "${PORT_LOCAL:-8080}:8080"
+  sauvegarde:
+    depends_on:
+      minio:
+        condition: service_started
+  minio:
+    # Stockage objet S3 de test (le miroir Docker de ce bac à sable ne fournit plus MinIO).
+    image: rclone/rclone:latest
+    entrypoint: ["sh", "-c", "mkdir -p /data/sauvegardes && exec rclone serve s3 --addr :9000 --auth-key \"$$U,$$P\" /data"]
+    environment:
+      U: ${BACKUP_S3_ACCESS_KEY}
+      P: ${BACKUP_S3_SECRET_KEY}
+    volumes:
+      - minio:/data
+volumes:
+  minio:
