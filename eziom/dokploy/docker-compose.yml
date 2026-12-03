@@ -1,6 +1,6 @@
 # Instance client Eziom : un projet Dokploy par client, un service « Compose » pointant sur ce fichier.
 # Toutes les valeurs sensibles viennent de l'onglet Environment de Dokploy (jamais du dépôt).
-# Modèle des variables : eziom/dokploy/env.exemple ; génération : eziom/scripts/nouvelle-instance.sh.
+# Variables générées par eziom/scripts/nouvelle-instance.sh (voir eziom/docs/nouvelle-instance.md).
 #
 # Services : app (web + migrations + provisioning), worker et worker-chat (files Redis, sans Horizon),
 # scheduler, db (PostgreSQL 17), redis, sauvegarde (restic vers un stockage objet OVH distinct).
