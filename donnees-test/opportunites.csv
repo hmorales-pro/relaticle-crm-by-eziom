@@ -1,0 +1,9 @@
+nom,siren_entreprise,email_contact,etape,montant_total_ht,reference_devis,cgv_version,delai_recette_jours,jalons_plan
+Site vitrine et prise de rendez-vous,900000011,claire.lefevre@menuiserie-lefevre.example,Gagnée,8000,DEV-2026-041,CGV-2026-01,15,"Cadrage | 1600 | Cahier des charges validé
+Maquettes | 2400 | Maquettes Figma
+Développement | 3200 | Site en préproduction
+Mise en ligne | 800 | Site en production | prod"
+Portail documentaire clients,900000029,nadia.roussel@roussel-expertise.example,Devis envoyé,12500,DEV-2026-044,CGV-2026-01,,
+Commande en ligne,900000037,h.garnier@boulangerie-halles.example,Qualifié,,,,,
+Suivi des tournées,900000045,sophie@transports-marchand.example,Nouveau,,,,,
+Refonte identité,900000052,lea@vasseur-design.example,Perdue,4200,DEV-2026-039,CGV-2026-01,,
