@@ -10,7 +10,7 @@
  *   4. en option, un compte technique et un jeton d'API pour le service de connecteurs.
  *
  * Lancement (dans le conteneur app) :
- *   php eziom/provisioning/provision.php [--gabarit=standard] [--jeton-connecteurs] [--dry-run]
+ *   php eziom/provisioning/provision.php [--gabarit=standard] [--jeton-connecteurs] [--jeton-temporaire] [--dry-run]
  *
  * Paramètres lus dans l'environnement (fournis par Dokploy, jamais dans le dépôt) :
  *   EZIOM_ADMIN_EMAIL (obligatoire), EZIOM_ADMIN_NAME, EZIOM_ADMIN_PASSWORD,
@@ -40,10 +40,10 @@ require $base.'/vendor/autoload.php';
 $app = require $base.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-$options = getopt('', ['gabarit::', 'jeton-connecteurs', 'dry-run', 'help']);
+$options = getopt('', ['gabarit::', 'jeton-connecteurs', 'jeton-temporaire', 'dry-run', 'help']);
 
 if (isset($options['help'])) {
-    fwrite(STDOUT, "Usage : php eziom/provisioning/provision.php [--gabarit=nom|chemin.json] [--jeton-connecteurs] [--dry-run]\n");
+    fwrite(STDOUT, "Usage : php eziom/provisioning/provision.php [--gabarit=nom|chemin.json] [--jeton-connecteurs] [--jeton-temporaire] [--dry-run]\n");
     exit(0);
 }
 
@@ -227,6 +227,11 @@ foreach ($gabarit['champs'] ?? [] as $champ) {
         'code' => $code,
     ];
 
+    if (! empty($champ['unique'])) {
+        // Unique par type de fiche : permet aussi l'upsert par l'API (match.field).
+        $data['settings'] = ['unique_per_entity_type' => true];
+    }
+
     if (isset($champ['options'])) {
         $data['options'] = array_map(static fn (string $name): array => ['name' => $name], $champ['options']);
     }
@@ -277,6 +282,14 @@ if (isset($options['jeton-connecteurs']) && ! $dryRun) {
     $plain = explode('|', $token->plainTextToken, 2)[1];
     $log('jeton connecteurs créé (droits : '.implode(', ', $abilities).", expire dans {$days} j). À copier maintenant dans RELATICLE_API_TOKEN :");
     fwrite(STDOUT, $plain.PHP_EOL);
+}
+
+// 5. Jeton d'une heure, tous droits, au nom de l'administrateur : test de fumée et import initial ---
+if (isset($options['jeton-temporaire']) && ! $dryRun) {
+    $token = $user->createToken('eziom-temporaire '.now()->format('Y-m-d H:i'), ['read', 'create', 'update', 'delete']);
+    $token->accessToken->fill(['workspace_id' => $workspace->getKey(), 'expires_at' => now()->addHour()])->save();
+    $log('jeton temporaire, tous droits, expire dans 1 h :');
+    fwrite(STDOUT, explode('|', $token->plainTextToken, 2)[1].PHP_EOL);
 }
 
 $log('terminé');
