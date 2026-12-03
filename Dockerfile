@@ -43,7 +43,7 @@ RUN --mount=type=bind,from=composer,source=/app/vendor,target=/app/vendor \
 ###########################################
 # Stage 3: Production image
 ###########################################
-FROM serversideup/php:8.5.13-fpm-nginx@sha256:22d2467a32fdb5a0924791657d089a1bd495eded6e239a36d712363850de78a0 AS production
+FROM serversideup/php:8.5.13-fpm-nginx@sha256:c07fb980fe4177706d980bed58d58f673384e9d29cc1b02b560d1b3c927cd109 AS production
 
 LABEL org.opencontainers.image.title="Relaticle CRM"
 LABEL org.opencontainers.image.description="Modern, open-source CRM platform"
