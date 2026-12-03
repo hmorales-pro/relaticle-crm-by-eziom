@@ -11,7 +11,7 @@
     ]
   },
   "champs": [
-    { "entite": "company", "code": "siren", "nom": "SIREN", "type": "text" },
+    { "entite": "company", "code": "siren", "nom": "SIREN", "type": "text", "unique": true },
     { "entite": "opportunity", "code": "reference_devis", "nom": "Référence devis", "type": "text" },
     { "entite": "opportunity", "code": "montant_total_ht", "nom": "Montant total HT", "type": "number" },
     { "entite": "opportunity", "code": "jalons_plan", "nom": "Plan de jalons", "type": "textarea" },

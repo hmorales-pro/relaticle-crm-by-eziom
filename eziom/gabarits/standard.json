@@ -11,6 +11,6 @@
     ]
   },
   "champs": [
-    { "entite": "company", "code": "siren", "nom": "SIREN", "type": "text" }
+    { "entite": "company", "code": "siren", "nom": "SIREN", "type": "text", "unique": true }
   ]
 }
