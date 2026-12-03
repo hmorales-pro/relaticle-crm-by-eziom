@@ -1,0 +1,218 @@
+# Instance client Eziom : un projet Dokploy par client, un service « Compose » pointant sur ce fichier.
+# Toutes les valeurs sensibles viennent de l'onglet Environment de Dokploy (jamais du dépôt).
+# Modèle des variables : eziom/dokploy/env.exemple ; génération : eziom/scripts/nouvelle-instance.sh.
+#
+# Services : app (web + migrations + provisioning), worker et worker-chat (files Redis, sans Horizon),
+# scheduler, db (PostgreSQL 17), redis, sauvegarde (restic vers un stockage objet OVH distinct).
+# Le domaine et le HTTPS se règlent dans l'onglet Domains de Dokploy, sur le service app, port 8080.
+
+x-image: &image ${EZIOM_IMAGE:-ghcr.io/hmorales-pro/relaticle-crm-by-eziom}:${EZIOM_VERSION:?EZIOM_VERSION est obligatoire (ex. v3.14.1-eziom.1)}
+
+x-env: &env
+  APP_NAME: ${APP_NAME:-CRM}
+  APP_ENV: production
+  APP_KEY: ${APP_KEY:?APP_KEY est obligatoire}
+  APP_DEBUG: "false"
+  APP_URL: ${APP_URL:?APP_URL est obligatoire (https://crm.client.fr)}
+  APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Paris}
+  APP_LOCALE: ${APP_LOCALE:-fr}
+  APP_FALLBACK_LOCALE: en
+  APP_FAKER_LOCALE: fr_FR
+  TRUSTED_HOSTS: ${TRUSTED_HOSTS:-localhost}
+  TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+  REQUIRE_EMAIL_VERIFICATION: ${REQUIRE_EMAIL_VERIFICATION:-true}
+  PASSKEYS_USER_HANDLE_SECRET: ${PASSKEYS_USER_HANDLE_SECRET:-}
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: ${LOG_LEVEL:-warning}
+  DB_CONNECTION: pgsql
+  DB_HOST: db
+  DB_PORT: "5432"
+  DB_DATABASE: ${DB_DATABASE:-crm}
+  DB_USERNAME: ${DB_USERNAME:-crm}
+  DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD est obligatoire}
+  REDIS_HOST: redis
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD est obligatoire}
+  REDIS_PORT: "6379"
+  CACHE_STORE: redis
+  SESSION_DRIVER: redis
+  QUEUE_CONNECTION: redis
+  # Sans service reverb, le chat de l'assistant retombe sur des requêtes HTTP.
+  BROADCAST_CONNECTION: ${BROADCAST_CONNECTION:-log}
+  MAIL_MAILER: ${MAIL_MAILER:-smtp}
+  MAIL_HOST: ${MAIL_HOST:-}
+  MAIL_PORT: ${MAIL_PORT:-587}
+  MAIL_USERNAME: ${MAIL_USERNAME:-}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+  MAIL_ENCRYPTION: ${MAIL_ENCRYPTION:-tls}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-CRM}
+  RELATICLE_FEATURE_ONBOARD_SEED: "false"
+  RELATICLE_FEATURE_SETUP_CONVERSATION: ${RELATICLE_FEATURE_SETUP_CONVERSATION:-false}
+  RELATICLE_FEATURE_EMAIL_INTEGRATION: ${RELATICLE_FEATURE_EMAIL_INTEGRATION:-false}
+  RELATICLE_FEATURE_SOCIAL_AUTH: ${RELATICLE_FEATURE_SOCIAL_AUTH:-false}
+  RELATICLE_PRIVACY_URL: ${RELATICLE_PRIVACY_URL:-}
+  RELATICLE_TERMS_URL: ${RELATICLE_TERMS_URL:-}
+  RELATICLE_CONTACT_URL: ${RELATICLE_CONTACT_URL:-}
+  GMAIL_CLIENT_ID: ${GMAIL_CLIENT_ID:-}
+  GMAIL_CLIENT_SECRET: ${GMAIL_CLIENT_SECRET:-}
+  GMAIL_REDIRECT_URI: ${GMAIL_REDIRECT_URI:-}
+  AZURE_CLIENT_ID: ${AZURE_CLIENT_ID:-}
+  AZURE_CLIENT_SECRET: ${AZURE_CLIENT_SECRET:-}
+  AZURE_REDIRECT_URI: ${AZURE_REDIRECT_URI:-}
+  AZURE_TENANT_ID: ${AZURE_TENANT_ID:-common}
+  # IA : vides par défaut. Le chat accepte Ollama ou un point d accès compatible OpenAI (Mistral : https://api.mistral.ai/v1, non testé).
+  OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-}
+  OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+  SELF_HOSTED_AI_URL: ${SELF_HOSTED_AI_URL:-}
+  SELF_HOSTED_AI_KEY: ${SELF_HOSTED_AI_KEY:-}
+  SELF_HOSTED_AI_MODELS: ${SELF_HOSTED_AI_MODELS:-}
+  PASSPORT_PRIVATE_KEY: ${PASSPORT_PRIVATE_KEY:-}
+  PASSPORT_PUBLIC_KEY: ${PASSPORT_PUBLIC_KEY:-}
+
+x-worker: &worker
+  image: *image
+  restart: unless-stopped
+  stop_signal: SIGTERM
+  stop_grace_period: 60s
+  volumes:
+    - storage:/var/www/html/storage/app
+  depends_on:
+    app:
+      condition: service_healthy
+
+services:
+  app:
+    image: *image
+    restart: unless-stopped
+    environment:
+      <<: *env
+      AUTORUN_ENABLED: "true"
+      AUTORUN_LARAVEL_MIGRATION: "true"
+      AUTORUN_LARAVEL_MIGRATION_ISOLATION: "true"
+      AUTORUN_LARAVEL_MIGRATION_TIMEOUT: "120"
+      EZIOM_PROVISION_ON_BOOT: ${EZIOM_PROVISION_ON_BOOT:-true}
+      EZIOM_ADMIN_EMAIL: ${EZIOM_ADMIN_EMAIL:-}
+      EZIOM_ADMIN_NAME: ${EZIOM_ADMIN_NAME:-}
+      EZIOM_ADMIN_PASSWORD: ${EZIOM_ADMIN_PASSWORD:-}
+      EZIOM_WORKSPACE_NAME: ${EZIOM_WORKSPACE_NAME:-}
+      EZIOM_GABARIT: ${EZIOM_GABARIT:-standard}
+      EZIOM_LOCALE: ${APP_LOCALE:-fr}
+    expose:
+      - "8080"
+    volumes:
+      - storage:/var/www/html/storage/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # /up ne teste ni la base ni Redis : on ajoute la base pour qu'une panne PostgreSQL rende l'app « unhealthy ».
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/up >/dev/null && pg_isready -q -h db -U $${DB_USERNAME}"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+
+  worker:
+    <<: *worker
+    # Remplace Horizon (une quinzaine de processus PHP minimum) par un seul worker sur toutes les files Redis.
+    command: ["php", "/var/www/html/artisan", "queue:work", "redis", "--queue=emails-priority,default,imports,emails-sync,emails-import,emails-bulk", "--tries=3", "--timeout=330", "--max-time=3600", "--memory=256", "--sleep=3"]
+    environment:
+      <<: *env
+      AUTORUN_ENABLED: "false"
+    healthcheck:
+      test: ["CMD", "healthcheck-queue"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  worker-chat:
+    <<: *worker
+    command: ["php", "/var/www/html/artisan", "queue:work", "redis-chat", "--queue=chat", "--tries=1", "--timeout=130", "--max-time=3600", "--memory=256", "--sleep=3"]
+    environment:
+      <<: *env
+      AUTORUN_ENABLED: "false"
+    healthcheck:
+      test: ["CMD", "healthcheck-queue"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  scheduler:
+    <<: *worker
+    command: ["php", "/var/www/html/artisan", "schedule:work"]
+    environment:
+      <<: *env
+      AUTORUN_ENABLED: "false"
+    healthcheck:
+      test: ["CMD", "healthcheck-schedule"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-crm}
+      POSTGRES_USER: ${DB_USERNAME:-crm}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD est obligatoire}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD est obligatoire}
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  sauvegarde:
+    image: ${EZIOM_BACKUP_IMAGE:-ghcr.io/hmorales-pro/eziom-sauvegarde}:${EZIOM_BACKUP_VERSION:-1}
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGDATABASE: ${DB_DATABASE:-crm}
+      PGUSER: ${DB_USERNAME:-crm}
+      PGPASSWORD: ${DB_PASSWORD:?DB_PASSWORD est obligatoire}
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:?RESTIC_REPOSITORY est obligatoire (s3:https://s3.gra.io.cloud.ovh.net/<bucket>/<client>)}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:?RESTIC_PASSWORD est obligatoire}
+      AWS_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY:?BACKUP_S3_ACCESS_KEY est obligatoire}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:?BACKUP_S3_SECRET_KEY est obligatoire}
+      AWS_DEFAULT_REGION: ${BACKUP_S3_REGION:-gra}
+      BACKUP_HEURE: ${BACKUP_HEURE:-03:15}
+      BACKUP_RETENTION: ${BACKUP_RETENTION:---keep-daily 14 --keep-weekly 8 --keep-monthly 12}
+      BACKUP_ALERTE_URL: ${BACKUP_ALERTE_URL:-}
+      INSTANCE: ${EZIOM_INSTANCE:-crm}
+    volumes:
+      - storage:/data/storage:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/sante"]
+      interval: 5m
+      timeout: 30s
+      retries: 1
+      start_period: 1m
+
+volumes:
+  db:
+  redis:
+  storage:
