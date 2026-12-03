@@ -1,0 +1,47 @@
+# Eziom : publie l'image versionnée de l'instance client sur GHCR à chaque étiquette v*-eziom.*
+# (et l'image de sauvegarde à chaque étiquette sauvegarde-v*). Fichier propre au fork, absent de l'amont.
+name: Eziom image
+
+on:
+  push:
+    tags:
+      - 'v*-eziom.*'
+      - 'sauvegarde-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  crm:
+    if: startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image amont puis couche Eziom
+        env:
+          EZIOM_IMAGE: ghcr.io/${{ github.repository }}
+        run: eziom/scripts/construire-image.sh "$GITHUB_REF_NAME" --pousser
+
+  sauvegarde:
+    if: startsWith(github.ref_name, 'sauvegarde-v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image de sauvegarde
+        run: |
+          v="${GITHUB_REF_NAME#sauvegarde-v}"
+          img="ghcr.io/${{ github.repository_owner }}/eziom-sauvegarde"
+          docker build -t "$img:$v" -t "$img:${v%%.*}" eziom/sauvegarde
+          docker push "$img:$v" && docker push "$img:${v%%.*}"
