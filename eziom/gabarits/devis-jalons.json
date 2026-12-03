@@ -1,0 +1,23 @@
+{
+  "description": "Gabarit agence : standard + champs devis et plan de jalons, lus par un service de connecteurs (ex. Espace client).",
+  "espace": { "nom": "CRM" },
+  "pipeline": {
+    "etapes": [
+      { "nom": "Nouveau", "remplace": "Prospection", "couleur": "#9b69ff" },
+      { "nom": "Qualifié", "remplace": "Qualification", "couleur": "#266df0" },
+      { "nom": "Devis envoyé", "remplace": "Proposition/Devis", "couleur": "#f87614" },
+      { "nom": "Gagnée", "couleur": "#05d17e", "celebrer": true },
+      { "nom": "Perdue", "couleur": "#a2a4a7" }
+    ]
+  },
+  "champs": [
+    { "entite": "company", "code": "siren", "nom": "SIREN", "type": "text" },
+    { "entite": "opportunity", "code": "reference_devis", "nom": "Référence devis", "type": "text" },
+    { "entite": "opportunity", "code": "montant_total_ht", "nom": "Montant total HT", "type": "number" },
+    { "entite": "opportunity", "code": "jalons_plan", "nom": "Plan de jalons", "type": "textarea" },
+    { "entite": "opportunity", "code": "delai_recette_jours", "nom": "Délai de recette (jours)", "type": "number" },
+    { "entite": "opportunity", "code": "cgv_version", "nom": "Version des CGV", "type": "text" },
+    { "entite": "opportunity", "code": "espace_client_projet_id", "nom": "Projet Espace client", "type": "text" },
+    { "entite": "opportunity", "code": "statut_projet", "nom": "Statut du projet", "type": "text" }
+  ]
+}
