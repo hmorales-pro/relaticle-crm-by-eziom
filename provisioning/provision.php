@@ -6,7 +6,7 @@
  * Crée ou complète, sans jamais rien écraser ni supprimer de données :
  *   1. le compte du premier administrateur (e-mail vérifié, langue choisie) ;
  *   2. son espace de travail (sans assistant de démarrage) ;
- *   3. la configuration du gabarit : étapes du pipeline, champs personnalisés ;
+ *   3. la configuration du gabarit : étapes du pipeline, attributs personnalisés ;
  *   4. en option, un compte technique et un jeton d'API pour le service de connecteurs.
  *
  * Lancement (dans le conteneur app) :
@@ -18,22 +18,25 @@
  *   EZIOM_CONNECTEURS_EMAIL (compte technique, défaut connecteurs@<domaine de APP_URL>).
  *
  * Code générique et publiable : aucune donnée ni règle propre à un client.
- * Il s'appuie sur les actions de l'application (CreateWorkspace, CreateCustomField,
- * SetCustomFieldOptions) pour respecter leurs validations et leurs événements.
+ * Il s'appuie sur les actions de l'application (CreateWorkspace, CreateCustomAttribute,
+ * SetCustomAttributeOptions) pour respecter leurs validations et leurs événements.
  */
 
 declare(strict_types=1);
 
-use App\Actions\CustomFields\CreateCustomField;
-use App\Actions\CustomFields\SetCustomFieldOptions;
+use App\Actions\CustomAttributes\CreateCustomAttribute;
+use App\Actions\CustomAttributes\SetCustomAttributeOptions;
 use App\Actions\Jetstream\CreateWorkspace;
 use App\Enums\WorkspaceRole;
-use App\Models\CustomField;
+use App\Models\CustomAttribute;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Support\CurrentWorkspace;
+use App\Support\CustomAttributeOptionPlan;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Relaticle\CustomAttributes\Enums\OptionCategory;
 
 $base = dirname(__DIR__, 2);
 require $base.'/vendor/autoload.php';
@@ -147,98 +150,105 @@ if ((string) $user->current_workspace_id !== (string) $workspace->getKey() && ! 
 
 $user->refresh();
 
-// 3. Gabarit : étapes du pipeline ------------------------------------------------
-$findField = static fn (string $entity, string $code): ?CustomField => CustomField::query()
+// 3. Gabarit : étapes du pipeline et attributs personnalisés --------------------
+$findField = static fn (string $entity, string $code): ?CustomAttribute => CustomAttribute::query()
     ->withoutGlobalScopes()
     ->where('tenant_id', $workspace->getKey())
     ->where('entity_type', $entity)
     ->where('code', $code)
     ->first();
 
-$stages = $gabarit['pipeline']['etapes'] ?? [];
+// Sans espace lié, les options d'attributs ne sont pas lisibles : within() lie l'espace et le tenant.
+resolve(CurrentWorkspace::class)->within($workspace, static function () use ($gabarit, $user, $dryRun, $log, $fail, $findField): void {
+    $stages = $gabarit['pipeline']['etapes'] ?? [];
 
-if ($stages !== []) {
-    $stageField = $findField('opportunity', 'stage') ?? $fail("champ système 'stage' introuvable sur les opportunités");
-    $current = $stageField->options()->withoutGlobalScopes()->orderBy('sort_order')->pluck('name')->all();
-    $wanted = array_column($stages, 'nom');
+    if ($stages !== []) {
+        $stageField = $findField('opportunity', 'stage') ?? $fail("attribut système 'stage' introuvable sur les opportunités");
+        $current = $stageField->options()->withoutGlobalScopes()->orderBy('sort_order')->pluck('name')->all();
+        $wanted = array_column($stages, 'nom');
 
-    if ($current === $wanted) {
-        $log('étapes du pipeline déjà conformes : '.implode(' → ', $wanted));
-    } elseif ($dryRun) {
-        $log('remplacerait les étapes '.implode(', ', $current).' par '.implode(', ', $wanted));
-    } else {
-        $existing = $stageField->options()->withoutGlobalScopes()->get()->keyBy('name');
-        $items = [];
+        if ($current === $wanted) {
+            $log('étapes du pipeline déjà conformes : '.implode(' → ', $wanted));
+        } elseif ($dryRun) {
+            $log('remplacerait les étapes '.implode(', ', $current).' par '.implode(', ', $wanted));
+        } else {
+            $existing = $stageField->options()->withoutGlobalScopes()->get()->keyBy('name');
+            $items = [];
 
-        foreach ($stages as $stage) {
-            $item = ['name' => $stage['nom']];
+            foreach ($stages as $stage) {
+                $item = ['name' => $stage['nom']];
 
-            if (isset($stage['couleur'])) {
-                $item['color'] = $stage['couleur'];
+                if (isset($stage['couleur'])) {
+                    $item['color'] = $stage['couleur'];
+                }
+
+                if (isset($stage['celebrer'])) {
+                    $item['celebrate'] = (bool) $stage['celebrer'];
+                }
+
+                if (isset($stage['categorie'])) {
+                    $item['category'] = (OptionCategory::tryFrom((string) $stage['categorie'])
+                        ?? $fail("catégorie inconnue pour l'étape {$stage['nom']} : {$stage['categorie']} (unstarted, started, completed, cancelled)"))->value;
+                }
+
+                // Une étape existante est réutilisée (par son nom, ou par le nom d'origine qu'elle remplace).
+                $source = $existing->get($stage['nom']) ?? (isset($stage['remplace']) ? $existing->get($stage['remplace']) : null);
+
+                if ($source !== null) {
+                    $item['current'] = $source->name;
+                }
+
+                $items[] = $item;
             }
 
-            if (isset($stage['celebrer'])) {
-                $item['celebrate'] = (bool) $stage['celebrer'];
-            }
+            // Les étapes retirées n'emportent jamais de fiche : l'action refuse si une opportunité les utilise encore.
+            app(SetCustomAttributeOptions::class)->execute(
+                $user,
+                $stageField,
+                CustomAttributeOptionPlan::fromToolInput($stageField, ['options' => $items]),
+                capsClears: true,
+                keepsColors: true,
+            );
+            $log('étapes du pipeline : '.implode(' → ', $wanted));
+        }
+    }
 
-            // Une étape existante est réutilisée (par son nom, ou par le nom d'origine qu'elle remplace).
-            $source = $existing->get($stage['nom']) ?? (isset($stage['remplace']) ? $existing->get($stage['remplace']) : null);
+    foreach ($gabarit['champs'] ?? [] as $champ) {
+        $entity = (string) $champ['entite'];
+        $code = (string) $champ['code'];
 
-            if ($source !== null) {
-                $item['current'] = $source->name;
-            }
+        if ($findField($entity, $code) !== null) {
+            $log("attribut déjà présent : {$entity}.{$code}");
 
-            $items[] = $item;
+            continue;
         }
 
-        // Les étapes retirées n'emportent jamais de fiche : l'action refuse si une opportunité les utilise encore.
-        app(SetCustomFieldOptions::class)->execute(
-            $user,
-            $stageField,
-            \App\Support\CustomFieldOptionPlan::fromToolInput($stageField, ['options' => $items]),
-            capsClears: true,
-            keepsColors: true,
-        );
-        $log('étapes du pipeline : '.implode(' → ', $wanted));
+        if ($dryRun) {
+            $log("créerait l'attribut {$entity}.{$code} ({$champ['type']})");
+
+            continue;
+        }
+
+        $data = [
+            'entity_type' => $entity,
+            'type' => $champ['type'],
+            'name' => $champ['nom'],
+            'code' => $code,
+        ];
+
+        if (! empty($champ['unique'])) {
+            // Unique par type de fiche : permet aussi l'upsert par l'API (match.field).
+            $data['settings'] = ['unique_per_entity_type' => true];
+        }
+
+        if (isset($champ['options'])) {
+            $data['options'] = array_map(static fn (string $name): array => ['name' => $name], $champ['options']);
+        }
+
+        app(CreateCustomAttribute::class)->execute($user, $data);
+        $log("attribut créé : {$entity}.{$code} ({$champ['type']})");
     }
-}
-
-// 3 bis. Gabarit : champs personnalisés -----------------------------------------
-foreach ($gabarit['champs'] ?? [] as $champ) {
-    $entity = (string) $champ['entite'];
-    $code = (string) $champ['code'];
-
-    if ($findField($entity, $code) !== null) {
-        $log("champ déjà présent : {$entity}.{$code}");
-
-        continue;
-    }
-
-    if ($dryRun) {
-        $log("créerait le champ {$entity}.{$code} ({$champ['type']})");
-
-        continue;
-    }
-
-    $data = [
-        'entity_type' => $entity,
-        'type' => $champ['type'],
-        'name' => $champ['nom'],
-        'code' => $code,
-    ];
-
-    if (! empty($champ['unique'])) {
-        // Unique par type de fiche : permet aussi l'upsert par l'API (match.field).
-        $data['settings'] = ['unique_per_entity_type' => true];
-    }
-
-    if (isset($champ['options'])) {
-        $data['options'] = array_map(static fn (string $name): array => ['name' => $name], $champ['options']);
-    }
-
-    app(CreateCustomField::class)->execute($user, $data);
-    $log("champ créé : {$entity}.{$code} ({$champ['type']})");
-}
+});
 
 // 4. Compte technique et jeton pour le service de connecteurs --------------------
 if (isset($options['jeton-connecteurs']) && ! $dryRun) {
