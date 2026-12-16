@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Lance une instance complète en local (app, workers, base, Redis, sauvegarde, MinIO) avec l'image indiquée.
-#   eziom/tests/instance-locale.sh up   [image:tag]   démarre (secrets de test générés une fois dans .local/)
-#   eziom/tests/instance-locale.sh down               arrête (les volumes sont gardés)
-#   eziom/tests/instance-locale.sh detruire           arrête et supprime les volumes (demande confirmation)
-#   eziom/tests/instance-locale.sh compose ...        toute autre commande docker compose
+#   tests/instance-locale.sh up   [image:tag]   démarre (secrets de test générés une fois dans .local/)
+#   tests/instance-locale.sh down               arrête (les volumes sont gardés)
+#   tests/instance-locale.sh detruire           arrête et supprime les volumes (demande confirmation)
+#   tests/instance-locale.sh compose ...        toute autre commande docker compose
 set -euo pipefail
 ici="$(cd "$(dirname "$0")" && pwd)"
 local_dir="$ici/.local"; mkdir -p "$local_dir"

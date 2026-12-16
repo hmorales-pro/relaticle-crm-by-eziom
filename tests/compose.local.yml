@@ -1,5 +1,5 @@
 # Surcouche de test local : expose l'app, remplace le stockage objet OVH par un S3 local (rclone).
-# Usage : eziom/tests/instance-locale.sh (ne sert jamais en production).
+# Usage : tests/instance-locale.sh (ne sert jamais en production).
 services:
   app:
     environment:

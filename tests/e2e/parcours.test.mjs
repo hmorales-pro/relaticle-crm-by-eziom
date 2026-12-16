@@ -1,6 +1,6 @@
 // Tests de bout en bout d'une instance Eziom : connexion, pipeline, import CSV.
-// Lancement (instance locale démarrée par eziom/tests/instance-locale.sh) :
-//   cd eziom/tests/e2e && npm install && npm test
+// Lancement (instance locale démarrée par tests/instance-locale.sh) :
+//   cd tests/e2e && npm install && npm test
 // Variables : E2E_URL (http://localhost:8080), E2E_EMAIL, E2E_MOT_DE_PASSE, E2E_JETON (jeton temporaire de
 // provision.php --jeton-temporaire, pour vérifier le résultat par l'API).
 // Les tests écrivent des fiches préfixées « E2E » dans l'espace de travail : ne pas les lancer sur un client réel.

@@ -3,9 +3,9 @@
 
 Usage :
   RELATICLE_URL=https://crm.client.fr RELATICLE_TOKEN=... \
-    python3 eziom/scripts/importer-csv.py eziom/donnees-test
+    python3 scripts/importer-csv.py donnees-test
 
-Le dossier contient entreprises.csv, personnes.csv et opportunites.csv (voir eziom/donnees-test).
+Le dossier contient entreprises.csv, personnes.csv et opportunites.csv (voir donnees-test).
 Relancé, l'import met à jour les fiches au lieu de les dupliquer :
 entreprises retrouvées par SIREN, personnes par e-mail, opportunités par nom exact.
 Le jeton doit avoir les droits read, create et update (provision.php --jeton-temporaire).

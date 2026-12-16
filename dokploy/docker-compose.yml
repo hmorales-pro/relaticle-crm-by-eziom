@@ -1,6 +1,6 @@
 # Instance client Eziom : un projet Dokploy par client, un service « Compose » pointant sur ce fichier.
 # Toutes les valeurs sensibles viennent de l'onglet Environment de Dokploy (jamais du dépôt).
-# Variables générées par eziom/scripts/nouvelle-instance.sh (voir eziom/docs/nouvelle-instance.md).
+# Variables générées par scripts/nouvelle-instance.sh (voir docs/nouvelle-instance.md).
 #
 # Services : app (web + migrations + provisioning), worker et worker-chat (files Redis, sans Horizon),
 # scheduler, db (PostgreSQL 17), redis, sauvegarde (restic vers un stockage objet OVH distinct).
@@ -22,7 +22,7 @@ x-env: &env
   TRUSTED_HOSTS: ${TRUSTED_HOSTS:-localhost}
   TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
   REQUIRE_EMAIL_VERIFICATION: ${REQUIRE_EMAIL_VERIFICATION:-true}
-  # Pas d'appel quotidien vers relaticle.com : Eziom suit les versions avec maj-amont.sh.
+  # Pas d'appel quotidien vers relaticle.com : Eziom choisit ses versions (docs/mise-a-jour.md).
   RELATICLE_UPDATE_CHECK: "false"
   CUSTOM_ATTRIBUTES_DEFAULT_CURRENCY: ${CUSTOM_ATTRIBUTES_DEFAULT_CURRENCY:-EUR}
   PASSKEYS_USER_HANDLE_SECRET: ${PASSKEYS_USER_HANDLE_SECRET:-}

@@ -4,7 +4,7 @@
 #   restaurer --confirmer [--instantane ID]  restaure la base ET les fichiers (dernier instantané par défaut)
 #   restaurer --confirmer --base-seule | --fichiers-seuls
 # Les fichiers sont restaurés dans /restauration/storage : le conteneur doit monter le volume storage en écriture
-# à cet endroit (voir eziom/docs/runbook.md, procédure de restauration).
+# à cet endroit (voir docs/runbook.md, procédure de restauration).
 set -eu
 : "${INSTANCE:=crm}"
 confirmer=0; instantane=latest; base=1; fichiers=1

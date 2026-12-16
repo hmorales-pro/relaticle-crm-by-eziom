@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Provisioning idempotent d'une instance Eziom (fork Relaticle, AGPL-3.0).
+ * Provisioning idempotent d'une instance Eziom (couche sur Relaticle, AGPL-3.0).
  *
  * Crée ou complète, sans jamais rien écraser ni supprimer de données :
  *   1. le compte du premier administrateur (e-mail vérifié, langue choisie) ;

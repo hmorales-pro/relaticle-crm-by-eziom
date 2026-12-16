@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Test de fumée d'une instance : santé, page de connexion, API (lecture, puis création et suppression si le jeton le permet).
-# Usage : eziom/scripts/test-fumee.sh https://crm.client.fr [jeton]
+# Usage : scripts/test-fumee.sh https://crm.client.fr [jeton]
 #         (le jeton peut aussi venir de EZIOM_JETON_FUMEE)
 # Code de sortie 0 si tout passe, 1 sinon. Aucune donnée n'est laissée derrière : la fiche de test est supprimée.
 set -uo pipefail

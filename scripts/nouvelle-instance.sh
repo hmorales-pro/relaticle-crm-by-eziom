@@ -3,7 +3,7 @@
 # Tous les secrets sont tirés au hasard ici ; le fichier produit ne doit JAMAIS entrer dans un dépôt git.
 #
 # Usage :
-#   eziom/scripts/nouvelle-instance.sh --client acme --domaine crm.acme.fr --admin jeanne@acme.fr \
+#   scripts/nouvelle-instance.sh --client acme --domaine crm.acme.fr --admin jeanne@acme.fr \
 #       [--nom "Jeanne Martin"] [--espace "Acme"] [--gabarit standard] [--version v3.17.1-eziom.1] \
 #       [--bucket eziom-sauvegardes] [--sortie ~/.eziom/instances]
 set -euo pipefail
@@ -97,4 +97,4 @@ EOF
 
 echo "Fichier créé : $fichier"
 echo "À compléter : MAIL_USERNAME, MAIL_PASSWORD, BACKUP_S3_ACCESS_KEY, BACKUP_S3_SECRET_KEY."
-echo "Étapes suivantes : eziom/docs/nouvelle-instance.md"
+echo "Étapes suivantes : docs/nouvelle-instance.md"
