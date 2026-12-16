@@ -15,19 +15,35 @@ quand on veut, ou on fait le changement à la main.
    docker buildx imagetools inspect ghcr.io/relaticle/relaticle:3.18.0 | grep '^Digest'
    ```
 3. Dans `docker/Dockerfile`, remplacer la ligne `FROM` par `ghcr.io/relaticle/relaticle:3.18.0@sha256:<digest>`.
-4. Tester en local :
+4. Tester en local (Docker, Node 20 ou plus) :
 
 ```bash
 EZIOM_AUTORISER_SALE=1 scripts/construire-image.sh v3.18.0-eziom.1
-# dans tests/.local/test.env : EZIOM_IMAGE et EZIOM_VERSION de cette image
-tests/instance-locale.sh up
-scripts/test-fumee.sh http://localhost:8080 <jeton>
-cd tests/e2e && E2E_JETON=<jeton> npm test
 ```
 
-Si tout passe : commit sur `main`, poussée, puis `git tag v3.18.0-eziom.1 && git push origin v3.18.0-eziom.1`.
+```bash
+tests/instance-locale.sh up   # crée tests/.local/test.env au premier lancement
+```
+
+Dans `tests/.local/test.env`, mettre `EZIOM_IMAGE=ghcr.io/hmorales-pro/relaticle-crm-by-eziom` et
+`EZIOM_VERSION=v3.18.0-eziom.1`, puis relancer `tests/instance-locale.sh up`. Jeton d'API valable une heure :
+
+```bash
+tests/instance-locale.sh compose exec app php eziom/provisioning/provision.php --jeton-temporaire
+```
+
+```bash
+scripts/test-fumee.sh http://localhost:8080 <jeton>
+```
+
+```bash
+cd tests/e2e && npm install && E2E_JETON=<jeton> npm test
+```
+
+Si tout passe : commit sur `main` (arbre propre), poussée, puis `git tag v3.18.0-eziom.1 && git push origin v3.18.0-eziom.1`.
 Le workflow `Eziom image` publie `ghcr.io/hmorales-pro/relaticle-crm-by-eziom:v3.18.0-eziom.1`. Le script refuse
-une étiquette dont la version ne correspond pas à celle épinglée dans le `FROM`.
+une étiquette dont la version ne correspond pas à celle épinglée dans le `FROM`, une étiquette hors du
+format `vX.Y.Z-eziom.N` et une publication depuis un arbre modifié.
 Une modification Eziom sans changement de Relaticle incrémente seulement le suffixe : `v3.18.0-eziom.2`.
 
 Si un jour un correctif du cœur de Relaticle est indispensable avant sa publication : le proposer à Relaticle,
@@ -86,3 +102,18 @@ la route `custom-fields` devient `custom-attributes`. Conséquences :
 
 - Sauvegarde : étiquette `sauvegarde-vX.Y.Z`, puis `EZIOM_BACKUP_VERSION` dans Dokploy.
 - Connecteurs : dépôt `eziom-connectors`, `CONNECTEURS_VERSION` dans le service Compose des connecteurs.
+- `postgres:17-alpine` est une étiquette flottante : reconstruire l'image de sauvegarde (nouvelle étiquette
+  `sauvegarde-v*`) une fois par trimestre suffit à prendre les correctifs de PostgreSQL et d'Alpine.
+
+## 5. Bascule unique : du fork à la couche (décembre 2026)
+
+Jusqu'à v3.17.1, ce dépôt était une copie de Relaticle (branches `upstream` et `eziom`, dossier `eziom/`).
+Depuis, `main` ne contient que la couche Eziom, et l'image part de l'image officielle. À faire une fois :
+
+1. GitHub > Settings > General : branche par défaut `main`.
+2. Fermer les PR Dependabot `composer` et `npm_and_yarn` héritées du fork : elles visent le code de
+   Relaticle, qui n'est plus ici.
+3. Dokploy, pour chaque projet : Compose > branche `main`, chemin `dokploy/docker-compose.yml` (avant :
+   `eziom/dokploy/docker-compose.yml` sur `eziom`). Le contenu du compose ne change pas.
+4. Après accord : supprimer les branches `upstream`, `eziom` et `claude/eziom-outillage`. L'historique de
+   la couche est conservé sur `main` ; aucune étiquette n'a été publiée depuis le fork.

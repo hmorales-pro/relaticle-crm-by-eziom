@@ -37,12 +37,15 @@ comptages identiques, fichiers retrouvés, application et jetons d'API fonctionn
 1. Arrêter ce qui écrit : Dokploy > arrêter `app`, `worker`, `worker-chat`, `scheduler` (garder `db`).
    En ligne de commande : `docker compose -p <projet> stop app worker worker-chat scheduler`.
 2. Choisir l'instantané : `restaurer --lister` (par défaut, le plus récent).
-3. Restaurer base et fichiers dans un conteneur ponctuel qui monte le volume des fichiers en écriture :
+3. Restaurer base et fichiers dans un conteneur ponctuel qui monte le volume des fichiers en écriture.
+   Sur le serveur Dokploy, depuis le dossier du compose (à vérifier sur le premier serveur : Dokploy le
+   place en général dans `/etc/dokploy/compose/<projet>/code`, avec son `.env` à côté) :
    ```bash
-   docker compose -p <projet> run --rm --no-deps \
+   docker compose -p <projet> -f dokploy/docker-compose.yml --env-file ../.env run --rm --no-deps \
      -v <projet>_storage:/restauration/storage --entrypoint sh sauvegarde \
      -c 'restaurer --confirmer'                 # ou --instantane <id>, --base-seule, --fichiers-seuls
    ```
+   Le nom exact du volume se lit avec `docker volume ls | grep storage`.
 4. Redémarrer (Deploy dans Dokploy). Les migrations repassent (sans effet si la version n'a pas changé).
 5. Test de fumée, puis vérification avec le client.
 
