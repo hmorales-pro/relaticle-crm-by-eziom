@@ -61,7 +61,10 @@ valider le SMTP.
 - **Données existantes** : import CSV par l'interface (Entreprises > Importer / Exporter) ou
   `scripts/importer-csv.py` (format dans `donnees-test/`).
 - **Connecteurs** : `provision.php --jeton-connecteurs` crée le compte technique et affiche son jeton (read +
-  update, 365 jours), à mettre dans le service `eziom-connectors` du projet.
+  update, 365 jours), à mettre dans le service `eziom-connectors` du projet. Son image est privée : une fois
+  par serveur, Dokploy > Registry > ajouter `ghcr.io`, utilisateur GitHub et jeton classique limité à
+  `read:packages` (GitHub > Settings > Developer settings > Personal access tokens), puis choisir ce registre
+  dans le service.
 - **Membres** : invitations depuis l'interface (rôles Administrateur, Membre, Lecteur ; Relaticle ne permet pas
   d'en créer d'autres).
 - **IA** : `OLLAMA_*` ou `SELF_HOSTED_AI_*` (voir la fiche de l'offre).

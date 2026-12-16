@@ -137,10 +137,10 @@ Depuis, `main` ne contient que la couche Eziom, et l'image part de l'image offic
    Relaticle, qui n'est plus ici.
 3. Dokploy, pour chaque projet : Compose > branche `main`, chemin `dokploy/docker-compose.yml` (avant :
    `eziom/dokploy/docker-compose.yml` sur `eziom`). Le contenu du compose ne change pas.
-4. Premières versions : publiées par le workflow `Publication automatique` à l'arrivée de ce workflow sur
-   `main` (`v3.17.1-eziom.1` et `sauvegarde-v1.0.0`). Ne jamais pousser d'étiquette depuis un clone de
-   l'ancien fork : il contient les étiquettes de Relaticle et d'anciennes étiquettes posées sur `eziom`.
-   GitHub > Packages : rendre publics `relaticle-crm-by-eziom` et `eziom-sauvegarde` (Package settings >
-   Change visibility), ou donner à Dokploy un jeton `read:packages`.
+4. Premières versions : publiées le 16 décembre 2026 par la publication automatique (`v3.17.1-eziom.1`,
+   `sauvegarde-v1.0.0`, connecteurs `v1.0.0`). Ne jamais pousser d'étiquette depuis un clone de l'ancien
+   fork : il contient les étiquettes de Relaticle et d'anciennes étiquettes posées sur `eziom`.
+   Les images du CRM et de la sauvegarde sont publiques (dépôt public). Celle des connecteurs est privée
+   (dépôt privé) : voir `docs/nouvelle-instance.md`, section Connecteurs.
 5. Après accord : supprimer les branches `upstream`, `eziom`, `claude/eziom-outillage` et les deux branches
    `dependabot/…` héritées. L'historique de la couche est conservé sur `main`.
