@@ -1,0 +1,59 @@
+# Publie sur GHCR l'image d'une version client à chaque étiquette v*-eziom.*,
+# et l'image de sauvegarde à chaque étiquette sauvegarde-v*.
+name: Eziom image
+
+on:
+  push:
+    tags:
+      - 'v*-eziom.*'
+      - 'sauvegarde-v*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  crm:
+    if: github.event_name == 'pull_request' || startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image officielle de Relaticle puis couche Eziom
+        env:
+          EZIOM_IMAGE: ghcr.io/${{ github.repository }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            scripts/construire-image.sh "pr-${{ github.event.number }}"
+          else
+            scripts/construire-image.sh "$GITHUB_REF_NAME" --pousser
+          fi
+
+  sauvegarde:
+    if: github.event_name == 'pull_request' || startsWith(github.ref_name, 'sauvegarde-v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image de sauvegarde
+        run: |
+          img="ghcr.io/${{ github.repository_owner }}/eziom-sauvegarde"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            docker build -t "$img:pr" sauvegarde
+            exit 0
+          fi
+          v="${GITHUB_REF_NAME#sauvegarde-v}"
+          docker build -t "$img:$v" -t "$img:${v%%.*}" sauvegarde
+          docker push "$img:$v" && docker push "$img:${v%%.*}"
