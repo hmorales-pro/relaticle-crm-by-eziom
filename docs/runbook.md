@@ -60,11 +60,8 @@ puis appliquer les étapes 3 et 4. **Répéter ce test chaque trimestre** et not
 Voir [mise-a-jour.md](mise-a-jour.md). Toujours : sauvegarde, changement de `EZIOM_VERSION`, test de fumée.
 
 Le compose coupe la vérification de mise à jour de Relaticle (`RELATICLE_UPDATE_CHECK=false`) : le CRM
-n'appelle pas relaticle.com. Les nouvelles versions se suivent avec `maj-amont.sh`.
-
-Dans le dépôt GitHub du fork, les workflows hérités de l'amont qui publient, déploient ou exigent des secrets
-de Relaticle sont désactivés (Actions > workflow > Disable) : `docker-publish.yml` surtout, qui réagit aux
-étiquettes `v*` et publierait l'image amont sous le nom de la nôtre. Seul `Eziom image` publie.
+n'appelle pas relaticle.com. Les nouvelles versions arrivent par une PR Dependabot sur `docker/Dockerfile`,
+fusionnée quand Eziom le décide.
 
 ## Incidents courants
 

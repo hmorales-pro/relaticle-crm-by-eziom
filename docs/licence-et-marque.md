@@ -1,14 +1,16 @@
 # Licence et marque : règles de conduite
 
-Lu dans `LICENSE`, `INTEGRATION-EXCEPTION.md` et `.github/TRADEMARK.md` (version du 1er novembre 2026).
+Lu dans `LICENSE`, `INTEGRATION-EXCEPTION.md` et `.github/TRADEMARK.md` du dépôt de Relaticle (version du
+1er novembre 2026, inchangés en v3.17.1).
 Ce n'est pas un avis juridique ; en cas de doute, s'arrêter et demander.
 
 ## Le code
 
 | Élément | Licence | Conséquence pour Eziom |
 |---|---|---|
-| Relaticle (tout sauf `packages/Cloud`) | AGPL-3.0 + exception d'intégration | notre fork, y compris `eziom/`, reste AGPL et public |
-| `packages/Cloud` | propriétaire Relaticle | exclu de l'image par le `.dockerignore` amont ; ne jamais l'activer (`RELATICLE_CLOUD`) |
+| Relaticle (tout sauf `packages/Cloud`) | AGPL-3.0 + exception d'intégration | utilisé tel quel, par son image officielle |
+| Ce dépôt (couche Eziom) | AGPL-3.0 (`LICENSE`) | reste public : le provisioning tourne dans le processus Relaticle et utilise ses classes |
+| `packages/Cloud` | propriétaire Relaticle | absent de l'image officielle ; ne jamais l'activer (`RELATICLE_CLOUD`) |
 | `eziom-connectors` | au choix d'Eziom | autorisé tant qu'il ne parle au CRM que par l'API REST, le MCP ou OAuth |
 
 **Exception d'intégration** : un programme qui échange avec Relaticle uniquement par ses interfaces
@@ -18,8 +20,10 @@ de données directement n'est pas couvert non plus. D'où la règle : connecteur
 réseau uniquement.
 
 **AGPL, article 13** : les utilisateurs d'une version modifiée offerte par le réseau doivent pouvoir obtenir
-son code source. Notre fork est public sur GitHub et le lien figure dans le guide d'onboarding. L'interface
-ne l'affiche pas encore (voir les questions ouvertes de la fiche de l'offre).
+son code source. Par prudence, l'image Eziom est traitée comme une version modifiée : sa source est le code
+de Relaticle à l'étiquette épinglée (public chez Relaticle) plus ce dépôt (public). Les deux liens figurent
+dans le guide d'onboarding. L'interface ne les affiche pas encore (voir les questions ouvertes de la fiche de
+l'offre). Rendre ce dépôt privé serait une question de frontière de licence : demander à un juriste avant.
 
 ## La marque « Relaticle »
 

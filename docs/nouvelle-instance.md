@@ -14,7 +14,7 @@ le reste du temps est le DNS et les accès à demander au client.
 ## 1. Préparer les variables (5 min)
 
 ```bash
-eziom/scripts/nouvelle-instance.sh --client acme --domaine crm.acme.fr --admin jeanne@acme.fr \
+scripts/nouvelle-instance.sh --client acme --domaine crm.acme.fr --admin jeanne@acme.fr \
     --nom "Jeanne Martin" --espace "Acme" --gabarit standard --version v3.17.1-eziom.1
 ```
 
@@ -36,8 +36,8 @@ Enregistrement `A` (et `AAAA`) de `crm.acme.fr` vers l'adresse du serveur Dokplo
 ## 4. Dokploy (10 min)
 
 1. Nouveau projet `acme`.
-2. Service **Compose**, source Git : dépôt `hmorales-pro/relaticle-crm-by-eziom`, branche `eziom`,
-   chemin `eziom/dokploy/docker-compose.yml`.
+2. Service **Compose**, source Git : dépôt `hmorales-pro/relaticle-crm-by-eziom`, branche `main`,
+   chemin `dokploy/docker-compose.yml`.
 3. Onglet **Environment** : coller le contenu de `acme.env`.
 4. Onglet **Domains** : `crm.acme.fr`, service `app`, port `8080`, HTTPS avec Let's Encrypt.
 5. **Deploy**. Suivre les journaux du service `app` : migrations, puis lignes `[eziom-provision]`.
@@ -49,7 +49,7 @@ journaux (`mot de passe généré`). Le transmettre au client par un canal sûr 
 
 ```bash
 docker exec <conteneur app> php eziom/provisioning/provision.php --jeton-temporaire   # jeton valable 1 h
-eziom/scripts/test-fumee.sh https://crm.acme.fr <jeton>
+scripts/test-fumee.sh https://crm.acme.fr <jeton>
 docker exec <conteneur sauvegarde> sh -c '. /var/lib/sauvegarde/env; sauvegarder'   # première sauvegarde
 ```
 
@@ -59,7 +59,7 @@ valider le SMTP.
 ## 6. Optionnel
 
 - **Données existantes** : import CSV par l'interface (Entreprises > Importer / Exporter) ou
-  `eziom/scripts/importer-csv.py` (format dans `eziom/donnees-test/`).
+  `scripts/importer-csv.py` (format dans `donnees-test/`).
 - **Connecteurs** : `provision.php --jeton-connecteurs` crée le compte technique et affiche son jeton (read +
   update, 365 jours), à mettre dans le service `eziom-connectors` du projet.
 - **Membres** : invitations depuis l'interface (rôles Administrateur, Membre, Lecteur ; Relaticle ne permet pas

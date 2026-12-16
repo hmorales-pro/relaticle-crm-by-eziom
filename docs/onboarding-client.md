@@ -64,4 +64,6 @@ l'adresse de la page concernée.
 
 ---
 Votre CRM est basé sur Relaticle, un CRM open source. Eziom n'est ni affilié à Relaticle, Inc., ni soutenu
-par elle. Code source de la version que vous utilisez : https://github.com/hmorales-pro/relaticle-crm-by-eziom
+par elle. Code source de la version que vous utilisez : Relaticle, https://github.com/relaticle/relaticle
+(étiquette indiquée dans la ligne `FROM` de `docker/Dockerfile`), et la couche Eziom,
+https://github.com/hmorales-pro/relaticle-crm-by-eziom

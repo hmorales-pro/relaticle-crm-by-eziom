@@ -14,7 +14,7 @@ source : pas d'enfermement, vos données vous suivent.
 |---|---|---|---|
 | Prix | gratuit | Essentiel 49 € HT/mois, Pro 99 € HT/mois (à confirmer) | mise en place 500 à 1 500 € ; connecteurs au temps passé |
 | Hébergement | par le client | Eziom, OVH France, instance dédiée | Eziom |
-| Installation | documentation publique (fork + compose) | incluse, en ligne sous 1 jour ouvré | incluse |
+| Installation | documentation publique (dépôt + compose) | incluse, en ligne sous 1 jour ouvré | incluse |
 | Sauvegardes | à la charge du client | quotidiennes, chiffrées, hors serveur | idem Pro |
 | Mises à jour | à la charge du client | incluses, testées avant déploiement | incluses |
 | Support | communauté | e-mail (Essentiel : J+2 ouvrés ; Pro : J+1) | selon contrat |
@@ -54,7 +54,7 @@ charge réelle avant de fixer la densité : combien d'instances par VPS.
 | Langue de l'interface | français par défaut (`APP_LOCALE=fr`) ; chaque utilisateur peut choisir la sienne |
 | Rétention des sauvegardes | 14 quotidiennes, 8 hebdomadaires, 12 mensuelles |
 | « Sans frais de sortie » | engagement écrit : base + fichiers remis sous 5 jours ouvrés, au format standard (PostgreSQL, CSV, fichiers), puis suppression des sauvegardes sous 30 jours |
-| Appels sortants du CRM | aucun. La vérification de mise à jour de Relaticle (appel quotidien à relaticle.com avec l'identifiant d'instance et la version) est coupée par `RELATICLE_UPDATE_CHECK=false` dans le compose. Eziom suit les versions avec `maj-amont.sh` |
+| Appels sortants du CRM | aucun. La vérification de mise à jour de Relaticle (appel quotidien à relaticle.com avec l'identifiant d'instance et la version) est coupée par `RELATICLE_UPDATE_CHECK=false` dans le compose. Eziom choisit quand changer de version |
 | Fuseau et devise | dates stockées en UTC (contrat de Relaticle), affichées dans le fuseau du navigateur de chaque utilisateur ; devise par défaut EUR |
 | Nom commercial | ne pas utiliser « Relaticle » comme nom (politique de marque) : proposition « CRM Eziom » |
 | Lien vers le code source dans l'interface (AGPL) | proposer à l'amont une option de configuration ; en attendant, lien dans le contrat et le guide client |
