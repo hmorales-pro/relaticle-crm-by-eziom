@@ -24,6 +24,12 @@ relaticle="${base#*:}"; relaticle="${relaticle%%@*}"
 if [ "$pousser" = 1 ]; then
     [ -z "$sale" ] || { echo "Arbre modifié : pas de publication." >&2; exit 1; }
     [[ "$version" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)-eziom\.[0-9]+$ ]] || { echo "Étiquette de version invalide : $version (attendu vX.Y.Z-eziom.N)." >&2; exit 1; }
+    [ "$(git -C "$racine" rev-parse -q --verify "refs/tags/$version^{commit}")" = "$(git -C "$racine" rev-parse HEAD)" ] \
+        || { echo "Le commit courant ne porte pas l'étiquette $version : publication refusée." >&2; exit 1; }
+    if docker manifest inspect "$image:$version" >/dev/null 2>&1; then
+        echo "$image:$version est déjà publiée : une version publiée ne se remplace pas, prendre le suffixe suivant." >&2
+        exit 1
+    fi
 fi
 if [[ "$version" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)-eziom\. ]] && [ "${BASH_REMATCH[1]}" != "$relaticle" ]; then
     echo "L'étiquette $version ne correspond pas à Relaticle $relaticle épinglé dans docker/Dockerfile." >&2
