@@ -53,7 +53,7 @@ RELATICLE_URL=http://localhost:8080 RELATICLE_TOKEN=<jeton> python3 scripts/impo
 scripts/test-fumee.sh http://localhost:8080 <jeton>
 
 # 4. Tests E2E
-cd tests/e2e && npm install && E2E_JETON=<jeton> npm test
+cd tests/e2e && npm install && npx playwright install chromium && E2E_JETON=<jeton> npm test
 ```
 
 Le service de connecteurs propre aux clients (exemple : opportunité gagnée vers l'Espace client) vit dans

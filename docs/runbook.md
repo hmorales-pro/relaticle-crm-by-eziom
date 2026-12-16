@@ -50,8 +50,10 @@ comptages identiques, fichiers retrouvés, application et jetons d'API fonctionn
 5. Test de fumée, puis vérification avec le client.
 
 Restaurer sur une instance de test plutôt qu'en production : créer un projet Dokploy `acme-test` avec les
-mêmes `RESTIC_*`, `BACKUP_S3_*` et `APP_KEY` (la clé déchiffre les données chiffrées par l'application),
-puis appliquer les étapes 3 et 4. **Répéter ce test chaque trimestre** et noter la date ici.
+mêmes `RESTIC_*`, `BACKUP_S3_*`, `APP_KEY` (la clé déchiffre les données chiffrées par l'application) et
+`EZIOM_INSTANCE` (les instantanés sont rangés sous ce nom), puis appliquer les étapes 3 et 4. Arrêter aussitôt
+le service `sauvegarde` du projet de test, et le supprimer après le test : sinon il écrit chaque nuit dans le
+dépôt restic de la production, sous le même nom, et la rétention mélange ses instantanés avec les vrais. **Répéter ce test chaque trimestre** et noter la date ici.
 
 | Date | Instance | Instantané | Durée | Résultat |
 |---|---|---|---|---|

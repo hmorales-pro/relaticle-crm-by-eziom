@@ -22,6 +22,10 @@ EZIOM_AUTORISER_SALE=1 scripts/construire-image.sh v3.18.0-eziom.1
 ```
 
 ```bash
+docker build -t eziom-sauvegarde:test sauvegarde
+```
+
+```bash
 tests/instance-locale.sh up   # crée tests/.local/test.env au premier lancement
 ```
 
@@ -37,7 +41,7 @@ scripts/test-fumee.sh http://localhost:8080 <jeton>
 ```
 
 ```bash
-cd tests/e2e && npm install && E2E_JETON=<jeton> npm test
+cd tests/e2e && npm install && npx playwright install chromium && E2E_JETON=<jeton> npm test
 ```
 
 Si tout passe : commit sur `main` (arbre propre), poussée, puis `git tag v3.18.0-eziom.1 && git push origin v3.18.0-eziom.1`.
@@ -89,7 +93,7 @@ L'API change aussi : `custom_fields` devient `custom_attributes` (l'ancienne cl�
 la route `custom-fields` devient `custom-attributes`. Conséquences :
 
 1. Avant de déployer, mettre l'image de sauvegarde à une version qui contient la restauration par base
-   recréée (`sauvegarde-v1.0.0` ou plus) : l'ancien `pg_restore --clean` échoue sur le schéma v3.17.
+   recréée (`EZIOM_BACKUP_VERSION=1.0.0` ou plus, publiée par l'étiquette `sauvegarde-v1.0.0`) : l'ancien `pg_restore --clean` échoue sur le schéma v3.17.
 2. Déployer le service de connecteurs v1.0.0 ou plus **dans la même fenêtre** : aucune version des
    connecteurs ne parle les deux API.
 3. Le seul retour arrière est la restauration de la sauvegarde prise à l'étape 2.1. Prévenir le client
@@ -100,7 +104,8 @@ la route `custom-fields` devient `custom-attributes`. Conséquences :
 
 ## 4. Mettre à jour l'image de sauvegarde ou le service de connecteurs
 
-- Sauvegarde : étiquette `sauvegarde-vX.Y.Z`, puis `EZIOM_BACKUP_VERSION` dans Dokploy.
+- Sauvegarde : étiquette `sauvegarde-vX.Y.Z`, puis `EZIOM_BACKUP_VERSION=X.Y.Z` dans Dokploy (ou `X` pour
+  suivre la version majeure ; jamais le préfixe `sauvegarde-v`).
 - Connecteurs : dépôt `eziom-connectors`, `CONNECTEURS_VERSION` dans le service Compose des connecteurs.
 - `postgres:17-alpine` est une étiquette flottante : reconstruire l'image de sauvegarde (nouvelle étiquette
   `sauvegarde-v*`) une fois par trimestre suffit à prendre les correctifs de PostgreSQL et d'Alpine.
@@ -115,5 +120,16 @@ Depuis, `main` ne contient que la couche Eziom, et l'image part de l'image offic
    Relaticle, qui n'est plus ici.
 3. Dokploy, pour chaque projet : Compose > branche `main`, chemin `dokploy/docker-compose.yml` (avant :
    `eziom/dokploy/docker-compose.yml` sur `eziom`). Le contenu du compose ne change pas.
-4. Après accord : supprimer les branches `upstream`, `eziom` et `claude/eziom-outillage`. L'historique de
-   la couche est conservé sur `main` ; aucune étiquette n'a été publiée depuis le fork.
+4. Premières étiquettes, posées sur `main` (jamais sur un commit de l'ancienne branche `eziom`, dont le
+   workflow reconstruisait Relaticle depuis ses sources) :
+   ```bash
+   git fetch origin main && git tag v3.17.1-eziom.1 origin/main && git tag sauvegarde-v1.0.0 origin/main
+   ```
+   ```bash
+   git push origin v3.17.1-eziom.1 sauvegarde-v1.0.0
+   ```
+   Pousser ces étiquettes nommément, jamais avec `--tags` : un clone de l'ancien fork contient aussi les
+   étiquettes de Relaticle. Vérifier ensuite dans GitHub > Packages que `relaticle-crm-by-eziom:v3.17.1-eziom.1`
+   et `eziom-sauvegarde:1.0.0` existent avant de créer une instance.
+5. Après accord : supprimer les branches `upstream`, `eziom`, `claude/eziom-outillage` et les deux branches
+   `dependabot/…` héritées. L'historique de la couche est conservé sur `main`.
