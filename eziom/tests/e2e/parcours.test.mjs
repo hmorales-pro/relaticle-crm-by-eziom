@@ -76,7 +76,7 @@ test('pipeline : une opportunité glissée vers « Qualifié » change d\'étape
     const options = Object.fromEntries(etape.attributes.options.map((o) => [o.label, o.value]));
     assert.deepEqual(Object.keys(options), ['Nouveau', 'Qualifié', 'Devis envoyé', 'Gagnée', 'Perdue']);
 
-    const creee = await api('opportunities', { method: 'POST', body: JSON.stringify({ name: nom, custom_fields: { stage: options['Nouveau'] } }) });
+    const creee = await api('opportunities', { method: 'POST', body: JSON.stringify({ name: nom, custom_attributes: { stage: options['Nouveau'] } }) });
     try {
 
     await page.goto(`${URL_BASE}/app/${espace}/opportunities`);
@@ -97,7 +97,7 @@ test('pipeline : une opportunité glissée vers « Qualifié » change d\'étape
 
     await attendre(async () => {
         const lue = await api(`opportunities/${creee.data.id}`);
-        return lue.data.attributes.custom_fields.stage?.label === 'Qualifié';
+        return lue.data.attributes.custom_attributes?.stage?.label === 'Qualifié';
     }, 15000);
     } finally {
         await api(`opportunities/${creee.data.id}`, { method: 'DELETE' });
@@ -130,7 +130,7 @@ test('import CSV d\'entreprises par l\'assistant d\'import', async () => {
 async function tousLesChamps() {
     const champs = [];
     for (let pageNo = 1; ; pageNo++) {
-        const r = await api(`custom-fields?page=${pageNo}`);
+        const r = await api(`custom-attributes?entity_type=opportunity&per_page=100&page=${pageNo}`);
         champs.push(...r.data);
         if (pageNo >= r.meta.last_page) return champs;
     }

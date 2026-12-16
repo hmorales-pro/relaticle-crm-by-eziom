@@ -63,7 +63,7 @@ def lire(dossier, nom):
 def options_etape():
     options, page = {}, 1
     while True:
-        res = api("GET", f"custom-fields?page={page}")
+        res = api("GET", f"custom-attributes?entity_type=opportunity&per_page=100&page={page}")
         for champ in res["data"]:
             attr = champ["attributes"]
             if attr["entity_type"] == "opportunity" and attr["code"] == "stage":
@@ -94,7 +94,7 @@ def main():
         res = api("POST", "companies/upsert", {
             "match": {"field": "siren", "value": ligne["siren"]},
             "name": ligne["nom"],
-            "custom_fields": champs,
+            "custom_attributes": champs,
         })
         entreprises[ligne["siren"]] = res["data"]["id"]
         print(f"  {ligne['nom']} -> {res['data']['id']}")
@@ -106,7 +106,7 @@ def main():
             champs["phone_number"] = [ligne["telephone"]]
         if ligne.get("poste"):
             champs["job_title"] = ligne["poste"]
-        corps = {"match": {"field": "emails", "value": ligne["email"]}, "name": ligne["nom"], "custom_fields": champs}
+        corps = {"match": {"field": "emails", "value": ligne["email"]}, "name": ligne["nom"], "custom_attributes": champs}
         if ligne.get("siren_entreprise") in entreprises:
             corps["company_id"] = entreprises[ligne["siren_entreprise"]]
         res = api("POST", "people/upsert", corps)
@@ -129,7 +129,7 @@ def main():
             for code in ("montant_total_ht", "delai_recette_jours"):
                 if nombre(ligne.get(code)) is not None:
                     champs[code] = nombre(ligne[code])
-            corps = {"name": ligne["nom"], "custom_fields": champs}
+            corps = {"name": ligne["nom"], "custom_attributes": champs}
             if ligne.get("siren_entreprise") in entreprises:
                 corps["company_id"] = entreprises[ligne["siren_entreprise"]]
             if ligne.get("email_contact") in personnes:
