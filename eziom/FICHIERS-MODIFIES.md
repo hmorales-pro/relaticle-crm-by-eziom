@@ -5,7 +5,7 @@
 
 ## Fichiers du cœur de Relaticle modifiés
 
-Aucun (vérifié le 3 décembre 2026 sur la fusion avec la tête de `relaticle/main`).
+Aucun (vérifié le 16 décembre 2026 sur la fusion avec l'étiquette amont v3.17.1, commit 906dd0ff7).
 
 ## Fichiers ajoutés hors de `eziom/`
 

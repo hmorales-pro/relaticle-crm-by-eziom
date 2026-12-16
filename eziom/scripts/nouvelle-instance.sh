@@ -4,7 +4,7 @@
 #
 # Usage :
 #   eziom/scripts/nouvelle-instance.sh --client acme --domaine crm.acme.fr --admin jeanne@acme.fr \
-#       [--nom "Jeanne Martin"] [--espace "Acme"] [--gabarit standard] [--version v3.14.1-eziom.1] \
+#       [--nom "Jeanne Martin"] [--espace "Acme"] [--gabarit standard] [--version v3.17.1-eziom.1] \
 #       [--bucket eziom-sauvegardes] [--sortie ~/.eziom/instances]
 set -euo pipefail
 
