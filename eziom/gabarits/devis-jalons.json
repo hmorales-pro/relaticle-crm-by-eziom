@@ -1,13 +1,13 @@
 {
-  "description": "Gabarit agence : standard + champs devis et plan de jalons, lus par un service de connecteurs (ex. Espace client).",
+  "description": "Gabarit agence : standard + attributs devis et plan de jalons, lus par un service de connecteurs (ex. Espace client).",
   "espace": { "nom": "CRM" },
   "pipeline": {
     "etapes": [
-      { "nom": "Nouveau", "remplace": "Prospection", "couleur": "#9b69ff" },
-      { "nom": "Qualifié", "remplace": "Qualification", "couleur": "#266df0" },
-      { "nom": "Devis envoyé", "remplace": "Proposition/Devis", "couleur": "#f87614" },
-      { "nom": "Gagnée", "couleur": "#05d17e", "celebrer": true },
-      { "nom": "Perdue", "couleur": "#a2a4a7" }
+      { "nom": "Nouveau", "remplace": "Prospection", "couleur": "#9b69ff", "categorie": "unstarted" },
+      { "nom": "Qualifié", "remplace": "Qualification", "couleur": "#266df0", "categorie": "started" },
+      { "nom": "Devis envoyé", "remplace": "Proposition/Devis", "couleur": "#f87614", "categorie": "started" },
+      { "nom": "Gagnée", "couleur": "#05d17e", "celebrer": true, "categorie": "completed" },
+      { "nom": "Perdue", "couleur": "#a2a4a7", "categorie": "cancelled" }
     ]
   },
   "champs": [
