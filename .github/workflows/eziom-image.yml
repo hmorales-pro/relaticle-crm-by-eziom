@@ -1,6 +1,6 @@
-# Publie sur GHCR l'image d'une version client à chaque étiquette v*-eziom.*,
-# et l'image de sauvegarde à chaque étiquette sauvegarde-v*. Pas de lancement manuel :
-# une publication part toujours d'une étiquette.
+# Vérifie la construction des deux images sur chaque PR. Publie aussi sur GHCR à chaque étiquette posée à la
+# main (v*-eziom.*, sauvegarde-v*), par exemple une version majeure de la sauvegarde. Le cas courant est
+# la publication automatique sur main (publier.yml), dont les étiquettes ne relancent pas ce workflow.
 name: Eziom image
 
 on:

@@ -1,0 +1,67 @@
+# Publication automatique : à chaque poussée sur main qui touche la couche Eziom ou l'image de sauvegarde,
+# pose l'étiquette suivante (scripts/prochaine-version.sh) et publie l'image sur GHCR.
+# Ne déploie rien : chaque client change de version dans Dokploy (EZIOM_VERSION), quand Eziom le décide.
+# Bouton « Run workflow » (onglet Actions) pour relancer à la main ; sans changement, il ne publie rien.
+name: Publication automatique
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docker/**'
+      - 'provisioning/**'
+      - 'gabarits/**'
+      - 'sauvegarde/**'
+      - 'scripts/construire-image.sh'
+      - 'scripts/prochaine-version.sh'
+      - '.github/workflows/publier.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # poser les étiquettes
+  packages: write   # publier sur GHCR
+
+# Une publication à la fois : deux poussées rapprochées ne calculent pas la même version.
+concurrency:
+  group: publication
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # toutes les étiquettes, pour calculer la suivante
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # L'étiquette n'est poussée qu'une fois l'image publiée : une étiquette = une image disponible.
+      - name: CRM (image officielle de Relaticle et couche Eziom)
+        env:
+          EZIOM_IMAGE: ghcr.io/${{ github.repository }}
+        run: |
+          v=$(scripts/prochaine-version.sh crm)
+          if [ -z "$v" ]; then echo "CRM : rien de nouveau depuis la dernière version."; exit 0; fi
+          git tag "$v"
+          scripts/construire-image.sh "$v" --pousser
+          git push origin "refs/tags/$v"
+          echo "CRM publié : \`$EZIOM_IMAGE:$v\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Image de sauvegarde
+        run: |
+          v=$(scripts/prochaine-version.sh sauvegarde)
+          if [ -z "$v" ]; then echo "Sauvegarde : rien de nouveau depuis la dernière version."; exit 0; fi
+          img="ghcr.io/${{ github.repository_owner }}/eziom-sauvegarde"
+          n="${v#sauvegarde-v}"
+          if docker manifest inspect "$img:$n" >/dev/null 2>&1; then echo "$img:$n est déjà publiée." >&2; exit 1; fi
+          docker build -t "$img:$n" -t "$img:${n%%.*}" sauvegarde
+          docker push "$img:$n" && docker push "$img:${n%%.*}"
+          git tag "$v"
+          git push origin "refs/tags/$v"
+          echo "Sauvegarde publiée : \`$img:$n\` (EZIOM_BACKUP_VERSION=$n)" >> "$GITHUB_STEP_SUMMARY"
