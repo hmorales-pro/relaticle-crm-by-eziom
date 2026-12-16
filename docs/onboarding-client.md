@@ -14,14 +14,14 @@ dédié à votre entreprise : vos données ne sont mélangées à celles d'aucun
 
 Le menu de gauche donne accès à :
 
-- **Entreprises** : vos clients et prospects. Le champ **SIREN** sert aussi à éviter les doublons à l'import.
+- **Entreprises** : vos clients et prospects. L'attribut **SIREN** sert aussi à éviter les doublons à l'import.
 - **Personnes** : vos interlocuteurs, rattachés à une entreprise.
 - **Opportunités** : vos affaires en cours, affichées en **pipeline** : Nouveau, Qualifié, Devis envoyé,
   Gagnée, Perdue. Faites glisser une carte d'une colonne à l'autre pour changer son étape.
 - **Tâches** et **Notes** : vos relances et comptes rendus, rattachables à toute fiche.
 
-Les colonnes et champs se règlent dans **Paramètres de la vue**. Les étapes du pipeline peuvent être
-renommées par un administrateur.
+Les colonnes se règlent dans **Paramètres de la vue**. Les étapes du pipeline et les attributs personnalisés
+se règlent par un administrateur, page **Attributs personnalisés** des paramètres de l'espace.
 
 ## 3. Importer vos données
 
@@ -42,9 +42,9 @@ Eziom peut faire l'import initial pour vous à partir de vos fichiers Excel ou d
 
 | Rôle | Peut |
 |---|---|
-| Admin | tout, y compris gérer les membres, les champs et le pipeline |
-| Member | créer, modifier et supprimer des fiches |
-| Viewer | consulter seulement |
+| Administrateur | tout, y compris gérer les membres, les attributs personnalisés et le pipeline, et supprimer définitivement |
+| Membre | créer et modifier des fiches, les supprimer vers la corbeille |
+| Lecteur | consulter seulement |
 
 ## 5. Rela, l'assistant IA (si votre formule l'inclut)
 

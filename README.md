@@ -21,7 +21,7 @@ Règle de ce dossier : **aucun fichier du cœur de Relaticle n'est modifié**. T
 | `dokploy/docker-compose.yml` | compose d'une instance client : app, worker, worker-chat, scheduler, db, redis, sauvegarde |
 | `docker/` | couche d'image Eziom (provisioning au démarrage), au-dessus du `Dockerfile` amont non modifié |
 | `provisioning/provision.php` | provisioning idempotent : administrateur, espace de travail, gabarit, jetons |
-| `gabarits/` | configurations de départ : `standard` (pipeline PME, SIREN), `devis-jalons` (champs Espace client) |
+| `gabarits/` | configurations de départ : `standard` (pipeline PME, SIREN), `devis-jalons` (attributs Espace client) |
 | `sauvegarde/` | image de sauvegarde : pg_dump + restic chiffré vers OVH Object Storage, restauration |
 | `scripts/` | création d'instance, construction d'image, test de fumée, import CSV, mise à jour amont |
 | `donnees-test/` | client fictif (5 entreprises, 6 personnes, 5 opportunités) |
@@ -36,7 +36,8 @@ Règle de ce dossier : **aucun fichier du cœur de Relaticle n'est modifié**. T
 - [Guide d'onboarding client](docs/onboarding-client.md) (à remettre au client)
 - [Fiche de l'offre](docs/offre.md)
 - [Licence et marque](docs/licence-et-marque.md)
-- [Recette du 3 décembre 2026](docs/recette-2026-12-03.md) : ce qui a été testé, avec les résultats
+- [Recette du 16 décembre 2026](docs/recette-2026-12-16.md) : v3.17.1, ce qui a été testé, avec les résultats
+- [Recette du 3 décembre 2026](docs/recette-2026-12-03.md) : v3.14.1, version précédente
 
 ## Démarrage rapide en local
 

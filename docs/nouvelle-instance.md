@@ -15,7 +15,7 @@ le reste du temps est le DNS et les accès à demander au client.
 
 ```bash
 eziom/scripts/nouvelle-instance.sh --client acme --domaine crm.acme.fr --admin jeanne@acme.fr \
-    --nom "Jeanne Martin" --espace "Acme" --gabarit standard --version v3.14.1-eziom.1
+    --nom "Jeanne Martin" --espace "Acme" --gabarit standard --version v3.17.1-eziom.1
 ```
 
 Le fichier `~/.eziom/instances/acme.env` contient tous les secrets tirés au hasard (clé d'application, base,
@@ -62,8 +62,8 @@ valider le SMTP.
   `eziom/scripts/importer-csv.py` (format dans `eziom/donnees-test/`).
 - **Connecteurs** : `provision.php --jeton-connecteurs` crée le compte technique et affiche son jeton (read +
   update, 365 jours), à mettre dans le service `eziom-connectors` du projet.
-- **Membres** : invitations depuis l'interface (rôles Admin, Member, Viewer ; Relaticle ne permet pas de créer
-  d'autres rôles).
+- **Membres** : invitations depuis l'interface (rôles Administrateur, Membre, Lecteur ; Relaticle ne permet pas
+  d'en créer d'autres).
 - **IA** : `OLLAMA_*` ou `SELF_HOSTED_AI_*` (voir la fiche de l'offre).
 
 ## Désactiver le provisioning

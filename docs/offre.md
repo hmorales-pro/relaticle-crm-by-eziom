@@ -18,7 +18,7 @@ source : pas d'enfermement, vos données vous suivent.
 | Sauvegardes | à la charge du client | quotidiennes, chiffrées, hors serveur | idem Pro |
 | Mises à jour | à la charge du client | incluses, testées avant déploiement | incluses |
 | Support | communauté | e-mail (Essentiel : J+2 ouvrés ; Pro : J+1) | selon contrat |
-| Personnalisation | | gabarit standard (pipeline, champs) | gabarit dédié, import des données, connecteurs |
+| Personnalisation | | gabarit standard (pipeline, attributs) | gabarit dédié, import des données, connecteurs |
 
 Différences proposées entre Essentiel et Pro (à confirmer) :
 
@@ -34,8 +34,9 @@ Différences proposées entre Essentiel et Pro (à confirmer) :
 
 - Instance complète en moins d'une heure (35 s de démarrage mesurées, le reste est DNS et accès).
 - Sauvegardes chiffrées vers un stockage distinct, restauration testée.
-- Mise à jour et retour arrière en environ 30 s chacun, sans perte de données (testé).
-- Interface en français ; pipeline et champs adaptés par gabarit.
+- Mise à jour en environ 30 s, testée avant déploiement. Le retour arrière se fait par image quand la version
+  le permet, sinon par la sauvegarde prise juste avant.
+- Interface en français ; pipeline et attributs personnalisés adaptés par gabarit.
 - Connecteur d'exemple : opportunité gagnée vers projet et jalons dans l'Espace client Eziom.
 
 ## Coûts d'infrastructure (ordre de grandeur, à vérifier sur la grille OVH)
@@ -53,5 +54,7 @@ charge réelle avant de fixer la densité : combien d'instances par VPS.
 | Langue de l'interface | français par défaut (`APP_LOCALE=fr`) ; chaque utilisateur peut choisir la sienne |
 | Rétention des sauvegardes | 14 quotidiennes, 8 hebdomadaires, 12 mensuelles |
 | « Sans frais de sortie » | engagement écrit : base + fichiers remis sous 5 jours ouvrés, au format standard (PostgreSQL, CSV, fichiers), puis suppression des sauvegardes sous 30 jours |
+| Appels sortants du CRM | aucun. La vérification de mise à jour de Relaticle (appel quotidien à relaticle.com avec l'identifiant d'instance et la version) est coupée par `RELATICLE_UPDATE_CHECK=false` dans le compose. Eziom suit les versions avec `maj-amont.sh` |
+| Fuseau et devise | dates stockées en UTC (contrat de Relaticle), affichées dans le fuseau du navigateur de chaque utilisateur ; devise par défaut EUR |
 | Nom commercial | ne pas utiliser « Relaticle » comme nom (politique de marque) : proposition « CRM Eziom » |
 | Lien vers le code source dans l'interface (AGPL) | proposer à l'amont une option de configuration ; en attendant, lien dans le contrat et le guide client |
