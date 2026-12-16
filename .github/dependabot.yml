@@ -1,16 +1,9 @@
-# Alerte seulement : une PR par nouvelle version de Relaticle ou de PostgreSQL. Rien ne se déploie sans fusion
-# puis étiquette (voir docs/mise-a-jour.md).
+# Alerte seulement : une PR par nouvelle version de l'image officielle de Relaticle (ligne FROM de docker/Dockerfile).
+# Rien ne se déploie sans fusion puis étiquette (voir docs/mise-a-jour.md).
+# L'image de sauvegarde suit postgres:17-alpine, étiquette flottante : reconstruite à chaque sauvegarde-v*, pas d'alerte utile.
 version: 2
 updates:
   - package-ecosystem: docker
     directory: /docker
     schedule:
       interval: weekly
-  - package-ecosystem: docker
-    directory: /sauvegarde
-    schedule:
-      interval: weekly
-    ignore:
-      # pg_dump doit rester sur la version majeure de la base (postgres:17 dans le compose).
-      - dependency-name: postgres
-        update-types: ["version-update:semver-major"]

@@ -1,5 +1,6 @@
 # Publie sur GHCR l'image d'une version client à chaque étiquette v*-eziom.*,
-# et l'image de sauvegarde à chaque étiquette sauvegarde-v*.
+# et l'image de sauvegarde à chaque étiquette sauvegarde-v*. Pas de lancement manuel :
+# une publication part toujours d'une étiquette.
 name: Eziom image
 
 on:
@@ -8,7 +9,6 @@ on:
       - 'v*-eziom.*'
       - 'sauvegarde-v*'
   pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
