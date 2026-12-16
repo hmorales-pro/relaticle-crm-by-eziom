@@ -53,6 +53,7 @@ puis appliquer les étapes 3 et 4. **Répéter ce test chaque trimestre** et not
 | Date | Instance | Instantané | Durée | Résultat |
 |---|---|---|---|---|
 | 2026-12-03 | test locale | du jour | 37 s | OK |
+| 2026-12-16 | test locale (v3.17.1) | du jour | 4 s | OK, dump illisible refusé sans toucher la base |
 
 ## Mises à jour
 
