@@ -6,7 +6,8 @@
  * Crée ou complète, sans jamais rien écraser ni supprimer de données :
  *   1. le compte du premier administrateur (e-mail vérifié, langue choisie) ;
  *   2. son espace de travail (sans assistant de démarrage) ;
- *   3. la configuration du gabarit : étapes du pipeline, attributs personnalisés ;
+ *   3. la configuration du gabarit : étapes du pipeline (posées une seule fois, ensuite elles sont au client),
+ *      attributs personnalisés ;
  *   4. en option, un compte technique et un jeton d'API pour le service de connecteurs.
  *
  * Lancement (dans le conteneur app) :
@@ -159,10 +160,16 @@ $findField = static fn (string $entity, string $code): ?CustomAttribute => Custo
     ->first();
 
 // Sans espace lié, les options d'attributs ne sont pas lisibles : within() lie l'espace et le tenant.
-resolve(CurrentWorkspace::class)->within($workspace, static function () use ($gabarit, $user, $dryRun, $log, $fail, $findField): void {
+// Marqueur dans le volume des fichiers (sauvegardé et restauré avec la base) : une fois les étapes posées,
+// le client les règle lui-même et le provisioning au démarrage n'y touche plus.
+$etapesPosees = storage_path('app/eziom/etapes-pipeline-posees');
+
+resolve(CurrentWorkspace::class)->within($workspace, static function () use ($gabarit, $user, $dryRun, $log, $fail, $findField, $etapesPosees): void {
     $stages = $gabarit['pipeline']['etapes'] ?? [];
 
-    if ($stages !== []) {
+    if ($stages !== [] && is_file($etapesPosees)) {
+        $log('étapes du pipeline posées le '.trim((string) file_get_contents($etapesPosees)).' : laissées au client');
+    } elseif ($stages !== []) {
         $stageField = $findField('opportunity', 'stage') ?? $fail("attribut système 'stage' introuvable sur les opportunités");
         $current = $stageField->options()->withoutGlobalScopes()->orderBy('sort_order')->pluck('name')->all();
         $wanted = array_column($stages, 'nom');
@@ -210,6 +217,12 @@ resolve(CurrentWorkspace::class)->within($workspace, static function () use ($ga
                 keepsColors: true,
             );
             $log('étapes du pipeline : '.implode(' → ', $wanted));
+        }
+
+        if (! $dryRun) {
+            @mkdir(dirname($etapesPosees), 0775, true);
+            file_put_contents($etapesPosees, now()->toDateString().PHP_EOL)
+                ?: $fail("marqueur impossible à écrire : {$etapesPosees}");
         }
     }
 

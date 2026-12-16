@@ -69,5 +69,7 @@ valider le SMTP.
 ## Désactiver le provisioning
 
 Une fois l'instance remise au client, `EZIOM_PROVISION_ON_BOOT=false` évite de recréer l'administrateur
-si le client l'a supprimé volontairement. Le provisioning reste sans risque s'il tourne : il ne modifie ni
-ne supprime rien d'existant.
+si le client l'a supprimé volontairement. Le provisioning reste sans risque s'il tourne : il complète sans
+écraser. Les étapes du pipeline ne sont posées qu'une fois (marqueur `eziom/etapes-pipeline-posees` dans le
+volume des fichiers) : ensuite le client les règle lui-même. Pour reposer celles du gabarit, supprimer ce
+marqueur puis redémarrer `app`.
