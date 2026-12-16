@@ -6,7 +6,7 @@
 # scheduler, db (PostgreSQL 17), redis, sauvegarde (restic vers un stockage objet OVH distinct).
 # Le domaine et le HTTPS se règlent dans l'onglet Domains de Dokploy, sur le service app, port 8080.
 
-x-image: &image ${EZIOM_IMAGE:-ghcr.io/hmorales-pro/relaticle-crm-by-eziom}:${EZIOM_VERSION:?EZIOM_VERSION est obligatoire (ex. v3.14.1-eziom.1)}
+x-image: &image ${EZIOM_IMAGE:-ghcr.io/hmorales-pro/relaticle-crm-by-eziom}:${EZIOM_VERSION:?EZIOM_VERSION est obligatoire (ex. v3.17.1-eziom.1)}
 
 x-env: &env
   APP_NAME: ${APP_NAME:-CRM}
@@ -14,13 +14,17 @@ x-env: &env
   APP_KEY: ${APP_KEY:?APP_KEY est obligatoire}
   APP_DEBUG: "false"
   APP_URL: ${APP_URL:?APP_URL est obligatoire (https://crm.client.fr)}
-  APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Paris}
+  # Relaticle stocke toutes les dates en UTC ; chaque utilisateur voit son fuseau, détecté par le navigateur.
+  APP_TIMEZONE: UTC
   APP_LOCALE: ${APP_LOCALE:-fr}
   APP_FALLBACK_LOCALE: en
   APP_FAKER_LOCALE: fr_FR
   TRUSTED_HOSTS: ${TRUSTED_HOSTS:-localhost}
   TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
   REQUIRE_EMAIL_VERIFICATION: ${REQUIRE_EMAIL_VERIFICATION:-true}
+  # Pas d'appel quotidien vers relaticle.com : Eziom suit les versions avec maj-amont.sh.
+  RELATICLE_UPDATE_CHECK: "false"
+  CUSTOM_ATTRIBUTES_DEFAULT_CURRENCY: ${CUSTOM_ATTRIBUTES_DEFAULT_CURRENCY:-EUR}
   PASSKEYS_USER_HANDLE_SECRET: ${PASSKEYS_USER_HANDLE_SECRET:-}
   LOG_CHANNEL: stderr
   LOG_LEVEL: ${LOG_LEVEL:-warning}
