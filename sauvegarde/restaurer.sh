@@ -26,7 +26,10 @@ if [ "$base" = 1 ]; then
     [ "$id" = latest ] && id=$(restic snapshots --host "$INSTANCE" --tag base --latest 1 --json | sed -n 's/.*"short_id":"\([0-9a-f]*\)".*/\1/p' | tail -1)
     echo "[restauration] base depuis l'instantané $id..."
     restic dump "$id" "/${INSTANCE}.dump" > /tmp/restauration.dump
-    pg_restore --clean --if-exists --no-owner --no-privileges --single-transaction -d "$PGDATABASE" /tmp/restauration.dump
+    pg_restore --list /tmp/restauration.dump >/dev/null || { echo "[restauration] dump illisible : base laissée intacte" >&2; rm -f /tmp/restauration.dump; exit 4; }
+    # Base recréée à vide : --clean ne supprimerait que les objets du dump et laisserait les tables d'une version plus récente.
+    psql -v ON_ERROR_STOP=1 -d postgres -c "DROP DATABASE IF EXISTS \"$PGDATABASE\" WITH (FORCE)" -c "CREATE DATABASE \"$PGDATABASE\" TEMPLATE template0"
+    pg_restore --no-owner --no-privileges --single-transaction -d "$PGDATABASE" /tmp/restauration.dump
     rm -f /tmp/restauration.dump
 fi
 
