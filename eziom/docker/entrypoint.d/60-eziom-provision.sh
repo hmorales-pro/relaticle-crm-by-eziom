@@ -16,4 +16,7 @@ if [ -z "$EZIOM_ADMIN_EMAIL" ]; then
 fi
 
 echo "🚀 eziom-provision : vérification de l'administrateur, de l'espace et du gabarit..."
-php /var/www/html/eziom/provisioning/provision.php
+# L'image de base arrête le conteneur sur tout code non nul : un échec de provisioning ne doit pas couper l'application.
+if ! php /var/www/html/eziom/provisioning/provision.php; then
+    echo "❌ eziom-provision : ÉCHEC, voir l'erreur ci-dessus. L'application démarre sans provisioning complet." >&2
+fi
