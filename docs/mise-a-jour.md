@@ -6,6 +6,10 @@ Rien ne change sans nous : l'image part de la version de Relaticle épinglée da
 son digest. Dependabot ouvre une PR quand Relaticle publie une version : c'est une alerte, on la fusionne
 quand on veut, ou on fait le changement à la main.
 
+**Sans ligne de commande** : lire la PR Dependabot (étape 1 ci-dessous), la fusionner dans GitHub. L'image
+est publiée toute seule (voir plus bas), puis on la teste sur une instance Dokploy de test avant de la
+déployer chez les clients (section 2). Les étapes 2 à 4 servent à tester **avant** de fusionner.
+
 1. Lire les notes de version et les migrations ajoutées :
    `https://github.com/relaticle/relaticle/compare/v3.17.1...v3.18.0` (dossier `database/migrations`). Une
    migration qui renomme ou supprime une colonne interdit le retour arrière par image (voir section 3).
@@ -44,11 +48,21 @@ scripts/test-fumee.sh http://localhost:8080 <jeton>
 cd tests/e2e && npm install && npx playwright install chromium && E2E_JETON=<jeton> npm test
 ```
 
-Si tout passe : commit sur `main` (arbre propre), poussée, puis `git tag v3.18.0-eziom.1 && git push origin v3.18.0-eziom.1`.
-Le workflow `Eziom image` publie `ghcr.io/hmorales-pro/relaticle-crm-by-eziom:v3.18.0-eziom.1`. Le script refuse
-une étiquette dont la version ne correspond pas à celle épinglée dans le `FROM`, une étiquette hors du
-format `vX.Y.Z-eziom.N` et une publication depuis un arbre modifié.
-Une modification Eziom sans changement de Relaticle incrémente seulement le suffixe : `v3.18.0-eziom.2`.
+### Publication : automatique
+
+À chaque poussée ou fusion sur `main` qui touche la couche (`docker/`, `provisioning/`, `gabarits/`) ou
+l'image de sauvegarde (`sauvegarde/`), le workflow `Publication automatique` calcule la version suivante
+(`scripts/prochaine-version.sh`), publie l'image sur GHCR, puis pose l'étiquette. Le résumé de l'exécution,
+onglet **Actions** de GitHub, donne la version publiée. Une modification de la doc seule ne publie rien.
+
+- Nouvelle version de Relaticle : le suffixe repart à 1, `v3.18.0-eziom.1`.
+- Modification Eziom seule : suffixe suivant, `v3.18.0-eziom.2`.
+- Sauvegarde : correctif suivant, `sauvegarde-v1.0.1`. Une version majeure se pose à la main
+  (étiquette `sauvegarde-v2.0.0`, publiée par le workflow `Eziom image`).
+
+Publier ne déploie rien : chaque client change de version dans Dokploy (section 2). Une version publiée
+n'est jamais remplacée ; une image ratée se corrige par la version suivante. Le bouton **Run workflow**
+(Actions > Publication automatique) relance une publication qui aurait échoué.
 
 Si un jour un correctif du cœur de Relaticle est indispensable avant sa publication : le proposer à Relaticle,
 et en attendant construire une image depuis leurs sources à l'étiquette voulue, correctif appliqué, dans un
@@ -104,11 +118,14 @@ la route `custom-fields` devient `custom-attributes`. Conséquences :
 
 ## 4. Mettre à jour l'image de sauvegarde ou le service de connecteurs
 
-- Sauvegarde : étiquette `sauvegarde-vX.Y.Z`, puis `EZIOM_BACKUP_VERSION=X.Y.Z` dans Dokploy (ou `X` pour
-  suivre la version majeure ; jamais le préfixe `sauvegarde-v`).
-- Connecteurs : dépôt `eziom-connectors`, `CONNECTEURS_VERSION` dans le service Compose des connecteurs.
-- `postgres:17-alpine` est une étiquette flottante : reconstruire l'image de sauvegarde (nouvelle étiquette
-  `sauvegarde-v*`) une fois par trimestre suffit à prendre les correctifs de PostgreSQL et d'Alpine.
+- Sauvegarde : publiée automatiquement à chaque modification de `sauvegarde/` sur `main` (section 1), puis
+  `EZIOM_BACKUP_VERSION=X.Y.Z` dans Dokploy (ou `X` pour suivre la version majeure ; jamais le préfixe
+  `sauvegarde-v`).
+- Connecteurs : dépôt `eziom-connectors`, publiés automatiquement à chaque modification du code sur `main`
+  (version de correctif suivante, `v1.0.1`), puis `CONNECTEURS_VERSION` dans le service Compose des connecteurs.
+- `postgres:17-alpine` est une étiquette flottante : une fois par trimestre, mettre à jour la date de
+  `sauvegarde/Dockerfile` (ligne `# Reconstruite le …`) depuis GitHub. La publication automatique sort le
+  correctif suivant, avec les correctifs de PostgreSQL et d'Alpine.
 
 ## 5. Bascule unique : du fork à la couche (décembre 2026)
 
@@ -120,16 +137,10 @@ Depuis, `main` ne contient que la couche Eziom, et l'image part de l'image offic
    Relaticle, qui n'est plus ici.
 3. Dokploy, pour chaque projet : Compose > branche `main`, chemin `dokploy/docker-compose.yml` (avant :
    `eziom/dokploy/docker-compose.yml` sur `eziom`). Le contenu du compose ne change pas.
-4. Premières étiquettes, posées sur `main` (jamais sur un commit de l'ancienne branche `eziom`, dont le
-   workflow reconstruisait Relaticle depuis ses sources) :
-   ```bash
-   git fetch origin main && git tag v3.17.1-eziom.1 origin/main && git tag sauvegarde-v1.0.0 origin/main
-   ```
-   ```bash
-   git push origin v3.17.1-eziom.1 sauvegarde-v1.0.0
-   ```
-   Pousser ces étiquettes nommément, jamais avec `--tags` : un clone de l'ancien fork contient aussi les
-   étiquettes de Relaticle. Vérifier ensuite dans GitHub > Packages que `relaticle-crm-by-eziom:v3.17.1-eziom.1`
-   et `eziom-sauvegarde:1.0.0` existent avant de créer une instance.
+4. Premières versions : publiées par le workflow `Publication automatique` à l'arrivée de ce workflow sur
+   `main` (`v3.17.1-eziom.1` et `sauvegarde-v1.0.0`). Ne jamais pousser d'étiquette depuis un clone de
+   l'ancien fork : il contient les étiquettes de Relaticle et d'anciennes étiquettes posées sur `eziom`.
+   GitHub > Packages : rendre publics `relaticle-crm-by-eziom` et `eziom-sauvegarde` (Package settings >
+   Change visibility), ou donner à Dokploy un jeton `read:packages`.
 5. Après accord : supprimer les branches `upstream`, `eziom`, `claude/eziom-outillage` et les deux branches
    `dependabot/…` héritées. L'historique de la couche est conservé sur `main`.

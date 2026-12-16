@@ -10,6 +10,7 @@ la couche Eziom : provisioning au démarrage et gabarits. Changer de version de 
 d'Eziom, prise quand elle le veut : voir [mises à jour](docs/mise-a-jour.md).
 
 Les versions publiées sont étiquetées `vX.Y.Z-eziom.N` (X.Y.Z : version de Relaticle, N : version de la couche).
+Elles sont publiées automatiquement à chaque modification de la couche sur `main` (docs/mise-a-jour.md).
 
 ## Arborescence
 
