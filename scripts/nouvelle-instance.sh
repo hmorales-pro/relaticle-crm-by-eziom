@@ -34,7 +34,7 @@ done
 [[ "$admin" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[a-z]{2,}$ ]] || { echo "--admin : adresse e-mail du premier administrateur" >&2; exit 2; }
 
 if [ -z "$version" ]; then
-    version=$(git -C "$(dirname "$0")/../.." describe --tags --abbrev=0 --match 'v*-eziom.*' 2>/dev/null || true)
+    version=$(git -C "$(dirname "$0")/.." describe --tags --abbrev=0 --match 'v*-eziom.*' 2>/dev/null || true)
     [ -n "$version" ] || { echo "--version : aucune étiquette v*-eziom.* trouvée, préciser la version d'image" >&2; exit 2; }
 fi
 

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Lance une instance complète en local (app, workers, base, Redis, sauvegarde, MinIO) avec l'image indiquée.
-#   tests/instance-locale.sh up   [image:tag]   démarre (secrets de test générés une fois dans .local/)
-#   tests/instance-locale.sh down               arrête (les volumes sont gardés)
-#   tests/instance-locale.sh detruire           arrête et supprime les volumes (demande confirmation)
-#   tests/instance-locale.sh compose ...        toute autre commande docker compose
+# Lance une instance complète en local (app, workers, base, Redis, sauvegarde, S3 simulé).
+# L'image vient de EZIOM_IMAGE et EZIOM_VERSION dans tests/.local/test.env (eziom-crm:local par défaut).
+#   tests/instance-locale.sh up         démarre (secrets de test générés une fois dans .local/)
+#   tests/instance-locale.sh down       arrête (les volumes sont gardés)
+#   tests/instance-locale.sh detruire   arrête et supprime les volumes (demande confirmation)
+#   tests/instance-locale.sh compose …  toute autre commande docker compose
 set -euo pipefail
 ici="$(cd "$(dirname "$0")" && pwd)"
 local_dir="$ici/.local"; mkdir -p "$local_dir"
