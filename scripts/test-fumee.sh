@@ -31,6 +31,13 @@ else
     auth=(-H "Authorization: Bearer $jeton" -H "Accept: application/json")
     [ "$(code "${auth[@]}" "$url/api/v1/companies?per_page=1")" = 200 ] && ok "API lecture (companies)" || ko "API lecture (companies)"
 
+    # Les deux gabarits créent l'attribut SIREN : son absence signale un provisioning en échec.
+    if curl -s --max-time 15 "${auth[@]}" "$url/api/v1/custom-attributes?entity_type=company&per_page=100" | grep -q '"code": *"siren"'; then
+        ok "gabarit appliqué (attribut siren)"
+    else
+        ko "gabarit appliqué (attribut siren absent : voir les lignes eziom-provision du service app)"
+    fi
+
     nom="Fumée $(date +%s)"
     reponse=$(curl -s --max-time 15 "${auth[@]}" -H "Content-Type: application/json" \
         -X POST "$url/api/v1/companies" -d "{\"name\":\"$nom\"}")
