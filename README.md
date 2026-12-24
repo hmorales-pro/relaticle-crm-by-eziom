@@ -28,7 +28,7 @@ Elles sont publiées automatiquement à chaque modification de la couche sur `ma
 
 ## Documents
 
-- [Créer une instance client](docs/nouvelle-instance.md) (objectif : en ligne en moins d'une heure)
+- [Créer une instance client](docs/nouvelle-instance.md) (objectif : en ligne en moins d'une heure), par import Dokploy sans secret à manipuler
 - [Runbook d'exploitation](docs/runbook.md) : surveillance, sauvegardes, restauration, incidents
 - [Mises à jour et retour arrière](docs/mise-a-jour.md)
 - [Guide d'onboarding client](docs/onboarding-client.md) (à remettre au client)

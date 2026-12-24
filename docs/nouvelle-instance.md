@@ -11,21 +11,29 @@ le reste du temps est le DNS et les accès à demander au client.
 - un compte SMTP d'envoi (ou une boîte créée chez OVH) ;
 - le gabarit : `standard` ou `devis-jalons`.
 
-## 1. Préparer les variables (5 min)
+## 1. Préparer la configuration (5 min)
+
+**Recommandé : import Dokploy, sans aucun secret à manipuler.**
 
 ```bash
-scripts/nouvelle-instance.sh --client acme --domaine crm.acme.fr --admin jeanne@acme.fr \
-    --nom "Jeanne Martin" --espace "Acme" --gabarit standard --version v3.17.1-eziom.1
+python3 scripts/config-dokploy.py --client acme --domaine crm.acme.fr --admin jeanne@acme.fr \
+    --nom "Jeanne Martin" --espace "Acme" --gabarit standard --smtp ovh
 ```
 
-Le fichier `~/.eziom/instances/acme.env` contient tous les secrets tirés au hasard (clé d'application, base,
-Redis, clés Passport, mot de passe restic). Compléter `MAIL_USERNAME`, `MAIL_PASSWORD`,
-`BACKUP_S3_ACCESS_KEY` et `BACKUP_S3_SECRET_KEY`, puis **copier le fichier dans le coffre-fort Eziom** :
-sans `RESTIC_PASSWORD`, les sauvegardes sont illisibles.
+Le script affiche une configuration en base64 (compose, variables, domaine) qui ne contient **aucun secret** :
+la clé d'application et les mots de passe de la base, de Redis et de restic sont des générateurs que Dokploy
+tire lui-même à l'import ; les clés OAuth (Passport) sont générées par l'image au premier démarrage, dans le
+volume des fichiers. Sans ligne de commande, demander ce base64 à une session Claude : il peut transiter
+n'importe où. `--decoder` affiche en plus le contenu pour relecture. La version est la dernière publiée
+(`git fetch --tags` avant) ; `v3.17.1-eziom.1`, antérieure à la génération des clés, est refusée.
 
-SMTP : le fichier part d'une boîte OVH (`ssl0.ovh.net`). Avec Brevo : `MAIL_HOST=smtp-relay.brevo.com`, port 587,
-`MAIL_USERNAME` = identifiant SMTP et `MAIL_PASSWORD` = clé SMTP (Brevo > SMTP & API > SMTP). L'adresse
-`MAIL_FROM_ADDRESS` doit appartenir à un domaine authentifié dans Brevo (enregistrements DNS fournis par Brevo).
+**Sans import** : `scripts/nouvelle-instance.sh` (mêmes options, sauf `--smtp`) écrit un fichier `.env` dont
+les secrets sont tirés sur le poste, à coller dans l'onglet Environment d'un service Compose créé à la main
+depuis Git (étape 4, variante).
+
+SMTP : `--smtp ovh` part d'une boîte OVH (`ssl0.ovh.net`). Avec `--smtp brevo` : `smtp-relay.brevo.com`,
+port 587, `MAIL_USERNAME` = identifiant SMTP et `MAIL_PASSWORD` = clé SMTP (Brevo > SMTP & API > SMTP).
+L'adresse `MAIL_FROM_ADDRESS` doit appartenir à un domaine authentifié chez le fournisseur.
 
 Les clés S3 sont obligatoires : sans elles, Dokploy refuse de lancer le compose. Créer le stockage (étape 2)
 avant le premier Deploy.
@@ -42,12 +50,27 @@ Enregistrement `A` (et `AAAA`) de `crm.acme.fr` vers l'adresse du serveur Dokplo
 
 ## 4. Dokploy (10 min)
 
-1. Nouveau projet `acme`.
-2. Service **Compose**, source Git : dépôt `hmorales-pro/relaticle-crm-by-eziom`, branche `main`,
-   chemin `dokploy/docker-compose.yml`.
-3. Onglet **Environment** : coller le contenu de `acme.env`.
-4. Onglet **Domains** : `crm.acme.fr`, service `app`, port `8080`, HTTPS avec Let's Encrypt.
-5. **Deploy**. Suivre les journaux du service `app` : migrations, puis lignes `[eziom-provision]`.
+1. Nouveau projet `acme`, puis **Create Service > Import** : nom `crm`, coller le base64 dans
+   « Configuration (Base64) », **Load**, relire (compose, domaine `crm.acme.fr` sur `app:8080`), **Import**.
+2. Onglet **Environment** : remplir `EZIOM_ADMIN_EMAIL` s'il est vide, `MAIL_USERNAME`, `MAIL_PASSWORD`,
+   `BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY`, **entre les guillemets déjà posés** : sans guillemets,
+   Dokploy coupe une valeur au premier `#` (un mot de passe `Ab#12x` deviendrait `Ab`). **Save**. Puis **copier tout l'onglet dans le
+   coffre-fort Eziom** : sans `RESTIC_PASSWORD`, les sauvegardes sont illisibles ; sans `APP_KEY`, une
+   restauration ailleurs aussi.
+3. Onglet **Domains** : modifier `crm.acme.fr`, activer **HTTPS** avec Let's Encrypt (l'import le crée en HTTP).
+4. Onglet **General**, source : passer de « Raw » à **Git**, dépôt
+   `https://github.com/hmorales-pro/relaticle-crm-by-eziom.git`, branche `main`, chemin
+   `dokploy/docker-compose.yml`. Les évolutions du compose viendront ainsi du dépôt.
+5. **Deploy**. Suivre les journaux du service `app` : migrations, ligne `eziom-cles`, puis lignes
+   `[eziom-provision]`.
+
+**Ne jamais réimporter** une configuration dans un service existant : l'import remplace tout l'onglet
+Environment par des secrets neufs, et l'instance ne lirait plus sa base ni ses données chiffrées.
+Il supprime aussi les domaines du service (recréés sans HTTPS) et repasse la source en « Raw ». Après un
+réimport accidentel : restaurer l'onglet Environment depuis le coffre-fort, puis refaire les points 3 et 4.
+
+Variante sans import : service **Compose** créé à la main, source Git comme au point 4, onglet Environment =
+contenu du fichier de `nouvelle-instance.sh`, domaine ajouté à la main (`app`, port `8080`, HTTPS).
 
 Le mot de passe de l'administrateur, si `EZIOM_ADMIN_PASSWORD` est vide, apparaît une seule fois dans ces
 journaux (`mot de passe généré`). Le transmettre au client par un canal sûr ; il le change à la première connexion.
