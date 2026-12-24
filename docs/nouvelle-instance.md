@@ -59,8 +59,12 @@ Enregistrement `A` (et `AAAA`) de `crm.acme.fr` vers l'adresse du serveur Dokplo
    restauration ailleurs aussi.
 3. Onglet **Domains** : modifier `crm.acme.fr`, activer **HTTPS** avec Let's Encrypt (l'import le crée en HTTP).
 4. Onglet **General**, source : passer de « Raw » à **Git**, dépôt
-   `https://github.com/hmorales-pro/relaticle-crm-by-eziom.git`, branche `main`, chemin
-   `dokploy/docker-compose.yml`. Les évolutions du compose viendront ainsi du dépôt.
+   `https://github.com/hmorales-pro/relaticle-crm-by-eziom.git`, branche **`main`**, Compose Path
+   **`./dokploy/docker-compose.yml`**. Les évolutions du compose viendront ainsi du dépôt.
+   **Jamais une autre branche** (`eziom`, `upstream`…) ni `./compose.yml` : ce sont les restes de l'ancien
+   fork, avec le compose de Relaticle (image `relaticle:latest`, port 80 publié). Le Deploy remplacerait
+   l'instance et échouerait sur `Bind for 0.0.0.0:80 failed`. Vérification : le journal du Deploy doit
+   annoncer `-f ./dokploy/docker-compose.yml` et télécharger `relaticle-crm-by-eziom`.
 5. **Deploy**. Suivre les journaux du service `app` : migrations, ligne `eziom-cles`, puis lignes
    `[eziom-provision]`.
 
