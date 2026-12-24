@@ -79,6 +79,7 @@ fusionnée quand Eziom le décide.
 | 401 dans les journaux des connecteurs | jeton expiré (365 j) : `provision.php --jeton-connecteurs`, mettre à jour `RELATICLE_API_TOKEN`, révoquer l'ancien dans Paramètres > Jetons d'accès |
 | Opportunité gagnée jamais importée | table `synchronisations` du service de connecteurs (`statut`, `derniere_erreur`) ; import forcé : `php artisan connecteurs:espace-client --opportunite=<id>` |
 | Page « 403 Spam detected » à la connexion | anti-robot : formulaire envoyé trop vite (scripts), recharger |
+| `eziom-cles : … ne correspond pas` ou connecteur MCP refusé (jeton invalide) | paire OAuth incohérente dans `storage/app/eziom/` : supprimer `oauth-private.key` et `oauth-public.key` (le volume, pas une sauvegarde), redémarrer `app` ; une paire neuve est générée et les connexions OAuth existantes sont à refaire |
 | `/sysadmin` | panneau d'administration de l'instance : créer le compte avec `php artisan sysadmin:create` (TOTP obligatoire) |
 
 ## Rotation des secrets
@@ -88,6 +89,7 @@ fusionnée quand Eziom le décide.
 | Jeton connecteurs | avant expiration (365 j) |
 | `DB_PASSWORD`, `REDIS_PASSWORD` | sur incident ; changer aussi dans la base (`ALTER ROLE`) avant de redéployer |
 | `APP_KEY` | jamais sans procédure : elle chiffre des données en base |
+| Clés OAuth (Passport) | générées par l'image dans `storage/app/eziom/` si `PASSPORT_PRIVATE_KEY` est vide : les supprimer et redémarrer `app` ; tous les connecteurs OAuth sont à reconnecter |
 | `RESTIC_PASSWORD` | `restic key add` puis `restic key remove`, jamais en remplaçant la variable seule |
 
 ## Fin de contrat (« sans frais de sortie »)

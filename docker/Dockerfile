@@ -29,6 +29,7 @@ LABEL org.opencontainers.image.title="CRM Eziom (basé sur Relaticle)" \
 USER root
 COPY --chown=www-data:www-data provisioning /var/www/html/eziom/provisioning
 COPY --chown=www-data:www-data gabarits /var/www/html/eziom/gabarits
+COPY --chmod=755 docker/entrypoint.d/55-eziom-cles-passport.sh /etc/entrypoint.d/55-eziom-cles-passport.sh
 COPY --chmod=755 docker/entrypoint.d/60-eziom-provision.sh /etc/entrypoint.d/60-eziom-provision.sh
 USER www-data
 
