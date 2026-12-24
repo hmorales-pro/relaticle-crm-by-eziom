@@ -2,7 +2,7 @@
 # Couche Eziom au-dessus de l'image officielle de Relaticle, prise telle quelle.
 # Construite par scripts/construire-image.sh ; changer de version : voir docs/mise-a-jour.md.
 # Version et digest épinglés : une image republiée sous la même étiquette ne passe pas sans nous.
-FROM ghcr.io/relaticle/relaticle:3.17.1@sha256:56322f601efe3466b87dd650998ee7c02fb0462fe741cfb2610951df9e6a944d
+FROM ghcr.io/relaticle/relaticle:3.21.4@sha256:a37d5b1fa940e9b1c6102acde14084bd3fb895a747dbceb4c79a291ad88917d7
 
 ARG EZIOM_VERSION=dev
 ARG EZIOM_COMMIT=inconnu
