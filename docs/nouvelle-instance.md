@@ -95,6 +95,9 @@ valider le SMTP.
   par serveur, Dokploy > Registry > ajouter `ghcr.io`, utilisateur GitHub et jeton classique limité à
   `read:packages` (GitHub > Settings > Developer settings > Personal access tokens), puis choisir ce registre
   dans le service.
+  **Attention** : ce registre connecte tout le serveur à `ghcr.io`. Un jeton refusé (expiré, à grain fin,
+  sans `read:packages`, utilisateur erroné) bloque alors **aussi les images publiques** : le Deploy du CRM
+  échoue sur `error from registry: denied`. Corriger le jeton (bouton **Test** du registre), puis redéployer.
 - **Membres** : invitations depuis l'interface (rôles Administrateur, Membre, Lecteur ; Relaticle ne permet pas
   d'en créer d'autres).
 - **IA** : `OLLAMA_*` ou `SELF_HOSTED_AI_*` (voir la fiche de l'offre).
