@@ -23,6 +23,13 @@ Redis, clés Passport, mot de passe restic). Compléter `MAIL_USERNAME`, `MAIL_P
 `BACKUP_S3_ACCESS_KEY` et `BACKUP_S3_SECRET_KEY`, puis **copier le fichier dans le coffre-fort Eziom** :
 sans `RESTIC_PASSWORD`, les sauvegardes sont illisibles.
 
+SMTP : le fichier part d'une boîte OVH (`ssl0.ovh.net`). Avec Brevo : `MAIL_HOST=smtp-relay.brevo.com`, port 587,
+`MAIL_USERNAME` = identifiant SMTP et `MAIL_PASSWORD` = clé SMTP (Brevo > SMTP & API > SMTP). L'adresse
+`MAIL_FROM_ADDRESS` doit appartenir à un domaine authentifié dans Brevo (enregistrements DNS fournis par Brevo).
+
+Les clés S3 sont obligatoires : sans elles, Dokploy refuse de lancer le compose. Créer le stockage (étape 2)
+avant le premier Deploy.
+
 ## 2. Stockage des sauvegardes (5 min)
 
 Dans l'espace OVH Public Cloud des sauvegardes (distinct du serveur de l'instance) :
