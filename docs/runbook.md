@@ -38,14 +38,18 @@ comptages identiques, fichiers retrouvés, application et jetons d'API fonctionn
    En ligne de commande : `docker compose -p <projet> stop app worker worker-chat scheduler`.
 2. Choisir l'instantané : `restaurer --lister` (par défaut, le plus récent).
 3. Restaurer base et fichiers dans un conteneur ponctuel qui monte le volume des fichiers en écriture.
-   Sur le serveur Dokploy, depuis le dossier du compose (à vérifier sur le premier serveur : Dokploy le
-   place en général dans `/etc/dokploy/compose/<projet>/code`, avec son `.env` à côté) :
+   Sur le serveur Dokploy (terminal root du VPS), depuis le dossier du compose. Vu sur crm.eziom.fr :
+   `/etc/dokploy/compose/<app-name>/code`, avec l'environnement dans `dokploy/.env`. `<app-name>` est l'« App
+   Name » du service (ex. `eziom-crm-blriyl`), affiché en tête du journal de Deploy.
    ```bash
-   docker compose -p <projet> -f dokploy/docker-compose.yml --env-file ../.env run --rm --no-deps \
-     -v <projet>_storage:/restauration/storage --entrypoint sh sauvegarde \
+   docker compose -p <app-name> --env-file dokploy/.env -f dokploy/docker-compose.yml run --rm --no-deps \
+     -v <app-name>_storage:/restauration/storage --entrypoint sh sauvegarde \
      -c 'restaurer --confirmer'                 # ou --instantane <id>, --base-seule, --fichiers-seuls
    ```
-   Le nom exact du volume se lit avec `docker volume ls | grep storage`.
+   Le nom exact du volume se lit avec `docker volume ls | grep storage`. Sans `--instantane`, la base et les
+   fichiers reviennent chacun à leur dernier instantané. Pour un instantané précis, la base et les fichiers ont
+   **deux identifiants différents** (`restaurer --lister`, étiquettes `base` et `fichiers`) : lancer la commande
+   deux fois, `--base-seule --instantane <id base>`, puis `--fichiers-seuls --instantane <id fichiers>`.
 4. Redémarrer (Deploy dans Dokploy). Les migrations repassent (sans effet si la version n'a pas changé).
 5. Test de fumée, puis vérification avec le client.
 

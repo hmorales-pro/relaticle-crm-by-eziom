@@ -54,7 +54,7 @@ charge réelle avant de fixer la densité : combien d'instances par VPS.
 | Langue de l'interface | français par défaut (`APP_LOCALE=fr`) ; chaque utilisateur peut choisir la sienne |
 | Rétention des sauvegardes | 14 quotidiennes, 8 hebdomadaires, 12 mensuelles |
 | « Sans frais de sortie » | engagement écrit : base + fichiers remis sous 5 jours ouvrés, au format standard (PostgreSQL, CSV, fichiers), puis suppression des sauvegardes sous 30 jours |
-| Appels sortants du CRM | aucun. La vérification de mise à jour de Relaticle (appel quotidien à relaticle.com avec l'identifiant d'instance et la version) est coupée par `RELATICLE_UPDATE_CHECK=false` dans le compose. Eziom choisit quand changer de version |
+| Appels sortants du CRM | aucun. Le remplissage IA des attributs (Relaticle 3.21) vise Anthropic par défaut : le compose l'oriente vers Ollama (`ENRICHMENT_AUTOFILL_PROVIDER`) et coupe l'enrichissement des fiches (`ENRICHMENT_LIVE=false`). La vérification de mise à jour de Relaticle (appel quotidien à relaticle.com avec l'identifiant d'instance et la version) est coupée par `RELATICLE_UPDATE_CHECK=false` dans le compose. Eziom choisit quand changer de version |
 | Fuseau et devise | dates stockées en UTC (contrat de Relaticle), affichées dans le fuseau du navigateur de chaque utilisateur ; devise par défaut EUR |
 | Nom commercial | ne pas utiliser « Relaticle » comme nom (politique de marque) : proposition « CRM Eziom » |
 | Lien vers le code source dans l'interface (AGPL) | proposer à l'amont une option de configuration ; en attendant, lien dans le contrat et le guide client |

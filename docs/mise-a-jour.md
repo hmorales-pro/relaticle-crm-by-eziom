@@ -10,6 +10,10 @@ quand on veut, ou on fait le changement à la main.
 est publiée toute seule (voir plus bas), puis on la teste sur une instance Dokploy de test avant de la
 déployer chez les clients (section 2). Les étapes 2 à 4 servent à tester **avant** de fusionner.
 
+Fusionner publie la version **et en fait la version par défaut des nouvelles instances** :
+`scripts/config-dokploy.py` prend la dernière étiquette publiée. Si la version n'est pas encore éprouvée, créer
+les instances avec `--version` explicite.
+
 1. Lire les notes de version et les migrations ajoutées :
    `https://github.com/relaticle/relaticle/compare/v3.17.1...v3.18.0` (dossier `database/migrations`). Une
    migration qui renomme ou supprime une colonne interdit le retour arrière par image (voir section 3).
@@ -115,6 +119,47 @@ la route `custom-fields` devient `custom-attributes`. Conséquences :
 4. Une instance déjà provisionnée garde les catégories posées par la migration. Les étapes françaises
    du gabarit (Nouveau, Qualifié, Devis envoyé) n'en reçoivent pas : les régler une fois sur l'attribut
    **Étape**, page **Attributs personnalisés** des paramètres de l'espace. Les instances créées en v3.17 les reçoivent du gabarit.
+
+### Cas particulier : passage de v3.17.x à v3.21.x
+
+Éprouvé le 26 décembre 2026 sur une instance de test configurée comme crm.eziom.fr (recette du jour) :
+14 migrations en 0,2 s, environ 20 s de coupure, réponses de l'API identiques octet pour octet, MCP et OAuth
+inchangés (mêmes 39 outils), clés OAuth conservées, E2E au vert.
+
+**Le retour par image seul ne marche pas.** La migration `2026_12_17_215248_rename_free_tier_to_baseline`
+renomme le plan des espaces, `free` devenant `baseline`, et n'a pas de retour. L'image v3.17.1 ne connaît pas
+`baseline` : l'API REST et le MCP répondent alors en 500 sur chaque requête. **Le conteneur `app` reste pourtant
+« healthy »** (la sonde `/up` ne lit pas l'espace) : seul le test de fumée le voit.
+
+Avant de déployer :
+
+1. Sauvegarde juste avant (section 2, étape 1). Noter **les deux** identifiants, base et fichiers
+   (`restaurer --lister`).
+2. Le compose de `main` doit contenir les verrous IA de la 3.21 (`ENRICHMENT_AUTOFILL_PROVIDER`,
+   `ENRICHMENT_LIVE`, `ENRICHMENT_TREG_TOKEN`) : une source Git sur `main` les prend toute seule au Deploy.
+   La 3.21 ajoute un remplissage IA des attributs qui vise Anthropic par défaut ; le compose l'oriente vers
+   Ollama, donc rien ne sort tant qu'aucun Ollama n'est configuré.
+
+Retour arrière sans perte (testé, environ 1 minute), dans Dokploy :
+
+1. Environment : remettre `EZIOM_VERSION=v3.17.1-eziom.2`. **Deploy**.
+2. Onglet du service, **Terminal**, conteneur `db`, puis `psql -U crm -d crm` et coller :
+   ```sql
+   BEGIN;
+   UPDATE workspaces SET plan = 'free' WHERE plan = 'baseline';
+   ALTER TABLE workspaces ALTER COLUMN plan SET DEFAULT 'free';
+   UPDATE settings SET payload = replace(payload::text, '"min_plan":"baseline"', '"min_plan":"free"')::json
+     WHERE "group" = 'chat' AND name = 'models';
+   DELETE FROM migrations WHERE migration = '2026_12_17_215248_rename_free_tier_to_baseline';
+   COMMIT;
+   ```
+   La dernière ligne compte : elle fait rejouer la migration à la prochaine montée en 3.21, sans quoi c'est
+   la 3.21 qui planterait sur `free`.
+3. Terminal, conteneur `app` : `php artisan cache:clear`.
+4. Test de fumée. Les saisies faites sous 3.21 sont conservées.
+
+Autre voie, avec perte des saisies faites depuis la montée : restaurer la sauvegarde de l'étape 1 (runbook,
+deux identifiants), puis déployer `v3.17.1-eziom.2`. Testé : 34 s, état identique à celui d'avant la montée.
 
 ## 4. Mettre à jour l'image de sauvegarde ou le service de connecteurs
 
