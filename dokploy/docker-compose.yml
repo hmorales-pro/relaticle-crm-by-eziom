@@ -70,6 +70,11 @@ x-env: &env
   SELF_HOSTED_AI_URL: ${SELF_HOSTED_AI_URL:-}
   SELF_HOSTED_AI_KEY: ${SELF_HOSTED_AI_KEY:-}
   SELF_HOSTED_AI_MODELS: ${SELF_HOSTED_AI_MODELS:-}
+  # Relaticle 3.21 : le remplissage IA des attributs vise Anthropic par défaut. Ollama ici : sans OLLAMA_BASE_URL,
+  # il échoue sur place et rien ne sort. L'enrichissement des fiches (Treg, LinkedIn) reste coupé.
+  ENRICHMENT_AUTOFILL_PROVIDER: ${ENRICHMENT_AUTOFILL_PROVIDER:-ollama}
+  ENRICHMENT_LIVE: "false"
+  ENRICHMENT_TREG_TOKEN: ""
   PASSPORT_PRIVATE_KEY: ${PASSPORT_PRIVATE_KEY:-}
   PASSPORT_PUBLIC_KEY: ${PASSPORT_PUBLIC_KEY:-}
 
